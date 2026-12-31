@@ -1,0 +1,2325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Haircules Express — Loyalty System</title>
+  <meta name="theme-color" content="#123456" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer onload="if(typeof render==='function'&&(STATE.customerCard||STATE.outletTab==='qr'))render()"></script>
+  <style>
+    :root {
+      --navy: #123456;
+      --navy-dark: #0B2239;
+      --navy-light: #1D4A78;
+      --gold: #F4B41A;
+      --gold-soft: #FFF6DC;
+      --emerald: #0E8F64;
+      --emerald-soft: #E5F6EF;
+      --crimson: #C93B3B;
+      --crimson-soft: #FDECEC;
+      --amber-text: #8A5B00;
+      --white: #FFFFFF;
+      --bg: #EEF2F6;
+      --ink: #0F172A;
+      --muted: #475569;
+      --border: #D5DFE9;
+      --radius: 14px;
+      --radius-lg: 18px;
+      --font-head: 'Montserrat', system-ui, -apple-system, sans-serif;
+      --font-body: 'Roboto', system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.45; min-height: 100vh; }
+    h1, h2, h3, h4, .font-head { font-family: var(--font-head); margin: 0; letter-spacing: -0.015em; }
+    .num { font-variant-numeric: tabular-nums; }
+    button, input, select, textarea { font-family: inherit; font-size: 15px; }
+    a { color: var(--navy); }
+
+    /* Barbershop Stripe Accent */
+    .barber-stripe {
+      height: 5px;
+      width: 100%;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--crimson) 0px, var(--crimson) 12px,
+        var(--white) 12px, var(--white) 24px,
+        var(--navy) 24px, var(--navy) 36px,
+        var(--white) 36px, var(--white) 48px
+      );
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--navy);
+      color: var(--white);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 3px solid var(--gold);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--navy-dark); border: 2px solid var(--gold);
+      display: grid; place-items: center; flex-shrink: 0;
+      font-family: var(--font-head); font-weight: 800; font-size: 19px; color: var(--gold);
+    }
+    .brand-title { font-family: var(--font-head); font-weight: 800; font-size: 15px; line-height: 1.15; color: var(--white); }
+    .brand-sub { font-size: 12px; color: #CBD5E1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(255,255,255,0.12); color: #E2E8F0;
+    }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+    .sync-dot.ok { background: #34D399; }
+    .sync-dot.err { background: #F87171; }
+
+    /* Layout Container */
+    .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
+    .container-narrow { max-width: 520px; margin: 0 auto; padding: 16px; }
+
+    /* Cards */
+    .card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .card-navy {
+      background: var(--navy);
+      color: var(--white);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+    .card-gold { border-color: var(--gold); background: var(--gold-soft); }
+    .card-emerald { border-color: var(--emerald); background: var(--emerald-soft); }
+    .card-crimson { border-color: var(--crimson); background: var(--crimson-soft); }
+    .card-title { font-family: var(--font-head); font-size: 15px; font-weight: 800; color: var(--navy); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      min-height: 44px; padding: 10px 16px;
+      border-radius: 11px; border: 1.5px solid transparent;
+      font-weight: 700; font-size: 14px; cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; }
+    .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 13px; border-radius: 9px; }
+    .btn-lg { min-height: 52px; padding: 12px 20px; font-size: 15px; border-radius: 12px; }
+    .btn-block { width: 100%; }
+    .btn-navy { background: var(--navy); color: var(--white); }
+    .btn-navy:hover:not(:disabled) { background: var(--navy-light); }
+    .btn-gold { background: var(--gold); color: var(--navy-dark); }
+    .btn-gold:hover:not(:disabled) { background: #E3A512; }
+    .btn-emerald { background: var(--emerald); color: var(--white); }
+    .btn-emerald:hover:not(:disabled) { background: #0B7853; }
+    .btn-crimson { background: var(--crimson); color: var(--white); }
+    .btn-crimson:hover:not(:disabled) { background: #AE2F2F; }
+    .btn-outline { background: var(--white); color: var(--navy); border-color: var(--border); }
+    .btn-outline:hover:not(:disabled) { border-color: var(--navy); background: #F8FAFC; }
+    .btn-outline-crimson { background: var(--white); color: var(--crimson); border-color: #EBB5B5; }
+    .btn-outline-crimson:hover:not(:disabled) { background: var(--crimson-soft); border-color: var(--crimson); }
+    .btn-ghost-white { background: rgba(255,255,255,0.12); color: var(--white); border-color: rgba(255,255,255,0.22); }
+    .btn-ghost-white:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+
+    /* Forms */
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 5px; }
+    .field .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .input, select.input, textarea.input {
+      width: 100%; min-height: 46px; padding: 10px 13px;
+      border-radius: 11px; border: 1.5px solid var(--border);
+      background: var(--white); color: var(--ink);
+      outline: none; transition: border-color 0.15s ease;
+    }
+    textarea.input { min-height: 78px; resize: vertical; }
+    .input:focus { border-color: var(--navy); }
+    .input-lg { min-height: 52px; font-size: 16px; font-weight: 600; }
+    .pin-input { text-align: center; font-family: var(--font-head); font-size: 24px; letter-spacing: 0.35em; font-weight: 800; }
+
+    /* Tabs */
+    .tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex: 0 0 auto; min-height: 42px; padding: 8px 15px;
+      border-radius: 10px; border: 1.5px solid var(--border);
+      background: var(--white); color: var(--muted);
+      font-family: var(--font-head); font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--navy); color: var(--white); border-color: var(--navy); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      letter-spacing: 0.01em; white-space: nowrap;
+    }
+    .b-navy { background: #E4ECF4; color: var(--navy); }
+    .b-gold { background: var(--gold-soft); color: var(--amber-text); border: 1px solid #F2D27E; }
+    .b-emerald { background: var(--emerald-soft); color: var(--emerald); border: 1px solid #9ADAC1; }
+    .b-crimson { background: var(--crimson-soft); color: var(--crimson); border: 1px solid #F1B3B3; }
+    .b-slate { background: #F1F5F9; color: #475569; }
+
+    /* Grid Helpers */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 820px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .grid-2-sm1 { grid-template-columns: 1fr; } }
+
+    /* KPI Tile */
+    .kpi {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-top: 4px solid var(--navy);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+    }
+    .kpi.gold { border-top-color: var(--gold); }
+    .kpi.emerald { border-top-color: var(--emerald); }
+    .kpi.crimson { border-top-color: var(--crimson); }
+    .kpi-label { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-val { font-family: var(--font-head); font-size: 22px; font-weight: 800; color: var(--navy); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Stamp Grid */
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 9px;
+      margin: 14px 0;
+    }
+    .stamp-slot {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 2px dashed rgba(255,255,255,0.28);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: var(--font-head); font-weight: 800; font-size: 13px; color: rgba(255,255,255,0.52);
+      background: rgba(255,255,255,0.05);
+      position: relative;
+    }
+    .stamp-slot.filled {
+      background: var(--gold);
+      border: 2px solid #FFE28A;
+      color: var(--navy-dark);
+    }
+    .stamp-slot.free-slot {
+      border-style: solid;
+      border-color: #34D399;
+      background: rgba(14,143,100,0.25);
+      color: #A7F3D0;
+    }
+    .stamp-slot.free-slot.filled {
+      background: var(--emerald);
+      border-color: #A7F3D0;
+      color: var(--white);
+    }
+    .stamp-slot svg { width: 20px; height: 20px; }
+    .stamp-slot.light {
+      border-color: #CBD5E1; color: #94A3B8; background: #F8FAFC;
+    }
+    .stamp-slot.light.filled {
+      background: var(--gold); border-color: #E0A310; color: var(--navy-dark);
+    }
+    .stamp-slot.light.free-slot.filled {
+      background: var(--emerald); border-color: var(--emerald); color: var(--white);
+    }
+
+    /* Progress Bar */
+    .prog-track { height: 10px; border-radius: 999px; background: #E2E8F0; overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 999px; background: var(--gold); transition: width 0.25s ease; }
+    .prog-fill.ready { background: var(--emerald); }
+
+    /* Chips */
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      padding: 7px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      border: 1.5px solid var(--border); background: var(--white); color: var(--navy); cursor: pointer;
+    }
+    .chip.active { background: var(--navy); color: var(--white); border-color: var(--navy); }
+
+    /* Search Result Item */
+    .member-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 14px; border: 1.5px solid var(--border); border-radius: 12px;
+      background: var(--white); cursor: pointer; margin-bottom: 8px;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+    .member-row:hover { border-color: var(--navy); background: #F8FAFC; }
+    .member-row.selected { border-color: var(--gold); background: var(--gold-soft); }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left; padding: 10px 10px; background: var(--navy); color: var(--white);
+      font-family: var(--font-head); font-size: 11.5px; font-weight: 700; white-space: nowrap;
+      position: sticky; top: 0;
+    }
+    td { padding: 9px 10px; border-bottom: 1px solid #E5EBF2; vertical-align: middle; }
+    tr:hover td { background: #F8FAFC; }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+
+    /* Callout Alerts */
+    .alert {
+      padding: 12px 14px; border-radius: 11px; border: 1.5px solid;
+      font-size: 13.5px; margin-bottom: 12px; line-height: 1.45;
+    }
+    .alert-info { background: #EBF3FB; border-color: #9EC2E6; color: var(--navy); }
+    .alert-gold { background: var(--gold-soft); border-color: #F2CC66; color: var(--amber-text); }
+    .alert-emerald { background: var(--emerald-soft); border-color: #82CFAF; color: #095C40; }
+    .alert-crimson { background: var(--crimson-soft); border-color: #EFA9A9; color: #8F1F1F; }
+
+    /* Quick Stamp Action Bar */
+    .stamp-actions { display: grid; grid-template-columns: 1.6fr 0.7fr 0.7fr; gap: 9px; margin: 12px 0; }
+    @media (max-width: 420px) { .stamp-actions { grid-template-columns: 1fr 1fr 1fr; } .stamp-actions .btn-main-stamp { grid-column: 1 / -1; } }
+
+    /* QR Box */
+    .qr-box {
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 14px; background: var(--white); border: 2px solid var(--border); border-radius: 14px;
+    }
+    .qr-box img, .qr-box canvas, .qr-box svg { display: block; max-width: 100%; height: auto; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(11, 34, 57, 0.62);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+      z-index: 100;
+    }
+    .modal {
+      background: var(--white); border-radius: 18px; border: 2px solid var(--navy);
+      width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto; padding: 20px;
+    }
+    .modal-wide { max-width: 820px; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .modal-head h3 { font-size: 16px; color: var(--navy); }
+    .close-x {
+      width: 34px; height: 34px; border-radius: 9px; border: 1.5px solid var(--border);
+      background: var(--white); color: var(--navy); font-weight: 800; cursor: pointer;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+      z-index: 200; display: flex; flex-direction: column; gap: 8px;
+      width: min(92vw, 420px); pointer-events: none;
+    }
+    .toast {
+      padding: 12px 16px; border-radius: 12px; font-weight: 700; font-size: 13.5px;
+      color: var(--white); background: var(--navy-dark); border-left: 5px solid var(--gold);
+      pointer-events: auto;
+    }
+    .toast.ok { border-left-color: #34D399; background: #0B3A2A; }
+    .toast.err { border-left-color: #F87171; background: #5B1919; }
+
+    /* Charts */
+    .chart-box { width: 100%; overflow-x: auto; }
+    .chart-legend { display: flex; gap: 14px; font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 6px; flex-wrap: wrap; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 4px; vertical-align: middle; }
+
+    /* Video scanner */
+    #scanVideo { width: 100%; border-radius: 12px; background: #000; max-height: 300px; object-fit: cover; }
+
+    /* Footer */
+    .footer-note { text-align: center; font-size: 11.5px; color: var(--muted); padding: 18px 12px 26px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 12.5px; }
+    .fw-bold { font-weight: 700; }
+    .flex { display: flex; align-items: center; gap: 8px; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; } .mt-4 { margin-top: 16px; }
+    .mb-2 { margin-bottom: 8px; } .mb-3 { margin-bottom: 12px; }
+    .hidden { display: none !important; }
+
+    /* Spinner */
+    .spin {
+      width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.35);
+      border-top-color: currentColor; border-radius: 50%; display: inline-block;
+      animation: rot 0.7s linear infinite;
+    }
+    @keyframes rot { to { transform: rotate(360deg); } }
+
+    /* Copy row */
+    .copy-row { display: flex; gap: 6px; align-items: center; margin-top: 5px; }
+    .copy-row .input { min-height: 38px; padding: 6px 10px; font-size: 12.5px; font-family: ui-monospace, monospace; background: #F8FAFC; }
+
+    /* Printable A5 Standee */
+    #standeePrintRoot { display: none; }
+    @page { size: A5 portrait; margin: 0; }
+    @media print {
+      body { background: var(--white) !important; }
+      #appRoot, .toast-wrap, .modal-backdrop { display: none !important; }
+      #standeePrintRoot {
+        display: flex !important; flex-direction: column; align-items: center; justify-content: space-between;
+        width: 148mm; min-height: 205mm; padding: 10mm 11mm 9mm;
+        background: var(--navy) !important; color: var(--white) !important;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+        text-align: center;
+      }
+      .standee-card {
+        background: var(--white); color: var(--navy); border-radius: 14px; padding: 14px 16px;
+        width: 100%; border: 4px solid var(--gold);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="appRoot"></div>
+  <div id="standeePrintRoot"></div>
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <script>
+    // =========================================================================
+    // WAJIB: TEMPEL URL WEB APP GOOGLE APPS SCRIPT (BERAKHIRAN /exec) DI SINI
+    // =========================================================================
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx.../exec';
+
+    // Versi & Konstanta Aplikasi (Tanpa PIN & Tanpa Daftar Cabang Hardcoded!)
+    const APP_VER = '4.0.0';
+    const BASE_URL = window.location.origin + window.location.pathname;
+    const HAIR_PRESETS = ['Skin Fade', 'Taper Fade', 'Low Fade', 'Two Block', 'Comma Hair', 'Buzz Cut', 'Undercut', 'Rapikan Saja'];
+
+    // State Global
+    const STATE = {
+      route: parseRoute(),
+      configLoaded: false,
+      publicConfig: null, // { settings, branches, branch }
+      session: loadSession(), // { token, role, cabang, nama_cabang }
+      lastSync: null,
+      syncOk: null,
+      busy: false,
+
+      // Outlet state
+      outletTab: 'stamp',
+      outletData: null,
+      searchQuery: '',
+      selectedMemberId: null,
+      memberFilter: 'all',
+      refPosInput: '',
+      pendingTxId: {},
+
+      // Owner state
+      ownerTab: 'summary',
+      ownerData: null,
+      ownerMemberFilter: 'all',
+      ownerMemberSearch: '',
+
+      // HO state
+      hoTab: 'rekap',
+      hoData: null,
+      hoChartMetric: 'stempel_bulan_ini',
+      hoLogBranch: 'ALL',
+      hoLogAction: 'ALL',
+      waDrafts: {},
+
+      // Customer state
+      customerCard: null,
+      customerBranch: null,
+      customerSettings: null,
+      customerConsent: false,
+      customerHairChips: [],
+      customerRegisteredNow: false,
+      customerDupMsg: '',
+
+      // Active modal
+      modal: null,
+      scanStream: null,
+      scanTimer: null
+    };
+
+    // =========================================================================
+    // ROUTE & SESSION HELPERS
+    // =========================================================================
+    function parseRoute() {
+      const qs = new URLSearchParams(window.location.search);
+      const cabang = (qs.get('cabang') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const modeRaw = (qs.get('mode') || '').toLowerCase();
+      const card = (qs.get('card') || '').trim();
+
+      if (card && cabang) return { view: 'card', cabang, card };
+      if (modeRaw === 'daftar' && cabang) return { view: 'register', cabang };
+      if (modeRaw === 'owner') return { view: 'owner', cabang };
+      if (modeRaw === 'ho') return { view: 'ho', cabang: '' };
+      if (cabang) return { view: 'outlet', cabang };
+      return { view: 'portal', cabang: '' };
+    }
+
+    function sessionStorageKey() {
+      const r = STATE.route;
+      if (r.view === 'ho') return 'hc_ses_ho';
+      if (r.view === 'owner') return 'hc_ses_owner_' + (r.cabang || 'X');
+      if (r.view === 'outlet') return 'hc_ses_outlet_' + (r.cabang || 'X');
+      return 'hc_ses_portal';
+    }
+
+    function loadSession() {
+      try {
+        const raw = sessionStorage.getItem(sessionStorageKey());
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function saveSession(ses) {
+      STATE.session = ses;
+      try {
+        if (ses) sessionStorage.setItem(sessionStorageKey(), JSON.stringify(ses));
+        else sessionStorage.removeItem(sessionStorageKey());
+      } catch (e) {}
+    }
+
+    function isApiConfigured() {
+      const u = String(APPS_SCRIPT_URL || '').trim();
+      return u.startsWith('https://script.google.com/') && u.includes('/exec');
+    }
+
+    // =========================================================================
+    // API CLIENT (CORS-friendly text/plain JSON — membaca respons nyata!)
+    // =========================================================================
+    async function apiPost(payload) {
+      if (!isApiConfigured()) {
+        return { ok: false, code: 'NOT_CONFIGURED', message: 'URL Apps Script belum dipasang di index.html.' };
+      }
+      try {
+        const resp = await fetch(APPS_SCRIPT_URL.trim(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          redirect: 'follow'
+        });
+        const text = await resp.text();
+        let json;
+        try { json = JSON.parse(text); }
+        catch (pe) {
+          STATE.syncOk = false;
+          return { ok: false, code: 'BAD_RESPONSE', message: 'Respons server bukan JSON valid. Cek deployment Apps Script ("Anyone").' };
+        }
+        STATE.syncOk = true;
+        STATE.lastSync = new Date();
+        if (!json.ok && json.code === 'UNAUTHORIZED') {
+          saveSession(null);
+          toast(json.message || 'Sesi berakhir. Silakan login ulang.', 'err');
+          render();
+        }
+        return json;
+      } catch (err) {
+        STATE.syncOk = false;
+        return { ok: false, code: 'NETWORK_ERROR', message: 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.' };
+      }
+    }
+
+    function newTxId(prefix) {
+      const rand = (window.crypto && crypto.getRandomValues)
+        ? Array.from(crypto.getRandomValues(new Uint8Array(6))).map(b => b.toString(16).padStart(2, '0')).join('')
+        : Math.random().toString(36).slice(2, 12);
+      return prefix + '-' + Date.now().toString(36) + '-' + rand;
+    }
+
+    // =========================================================================
+    // FORMATTERS & SECURITY HELPERS
+    // =========================================================================
+    function esc(v) {
+      return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function fmtRp(n) {
+      return 'Rp' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+    }
+
+    function fmtNum(n) {
+      return Math.round(Number(n) || 0).toLocaleString('id-ID');
+    }
+
+    function fmtDateId(iso) {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' });
+    }
+
+    function fmtTimeShort(d) {
+      if (!d) return '--:--';
+      return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Jakarta' });
+    }
+
+    function csvCell(val) {
+      let s = String(val === null || val === undefined ? '' : val).replace(/[\r\n]+/g, ' ');
+      if (/^[=+\-@\t]/.test(s)) s = "'" + s;
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+
+    function downloadCsv(filename, headers, rows) {
+      const bom = '\uFEFF';
+      const lines = [headers.map(csvCell).join(',')];
+      rows.forEach(r => lines.push(r.map(csvCell).join(',')));
+      const blob = new Blob([bom + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('File CSV berhasil diunduh: ' + filename, 'ok');
+    }
+
+    function copyText(txt, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => toast((label || 'Teks') + ' disalin!', 'ok')).catch(() => fallbackCopy(txt, label));
+      } else fallbackCopy(txt, label);
+    }
+
+    function fallbackCopy(txt, label) {
+      const ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast((label || 'Teks') + ' disalin!', 'ok'); }
+      catch (e) { toast('Gagal menyalin otomatis. Salin manual dari kotak teks.', 'err'); }
+      ta.remove();
+    }
+
+    function toast(msg, type) {
+      const wrap = document.getElementById('toastWrap');
+      if (!wrap) return;
+      const el = document.createElement('div');
+      el.className = 'toast ' + (type || '');
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; setTimeout(() => el.remove(), 260); }, 3200);
+    }
+
+    function buildBranchUrl(code, extra) {
+      const q = new URLSearchParams();
+      if (code) q.set('cabang', code);
+      if (extra) Object.keys(extra).forEach(k => { if (extra[k]) q.set(k, extra[k]); });
+      const s = q.toString();
+      return BASE_URL + (s ? '?' + s : '');
+    }
+
+    function buildWaMessage(template, vars) {
+      let msg = String(template || 'Halo Kak {nama}, progres stempel di Haircules Express {cabang}: {stempel}/{target}. {link_kartu}');
+      Object.keys(vars).forEach(k => {
+        msg = msg.split('{' + k + '}').join(vars[k]);
+      });
+      return msg;
+    }
+
+    function actionBadge(act) {
+      const map = {
+        ADD_STAMP: ['b-emerald', '+Stempel'],
+        REDEEM: ['b-gold', 'Klaim Gratis'],
+        CORRECTION: ['b-crimson', 'Koreksi'],
+        EXPIRE: ['b-crimson', 'Hangus'],
+        REGISTER: ['b-navy', 'Daftar Baru'],
+        REGISTER_BONUS: ['b-emerald', 'Daftar +1']
+      };
+      const pair = map[act] || ['b-slate', act || '-'];
+      return '<span class="badge ' + pair[0] + '">' + esc(pair[1]) + '</span>';
+    }
+
+    // Inline SVG QR renderer (primary: qrcode-generator CDN, fallback: qrserver <img>)
+    function makeQrHtml(text, sizePx) {
+      const sz = sizePx || 220;
+      const safe = esc(text);
+      if (typeof window.qrcode === 'function') {
+        try {
+          const qr = window.qrcode(0, 'M');
+          qr.addData(text);
+          qr.make();
+          const svg = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+          return '<div style="width:' + sz + 'px;height:' + sz + 'px;">' + svg.replace('<svg ', '<svg style="width:100%;height:100%;" ') + '</div>';
+        } catch (e) {}
+      }
+      const imgSrc = 'https://api.qrserver.com/v1/create-qr-code/?size=' + (sz * 2) + 'x' + (sz * 2) + '&margin=10&data=' + encodeURIComponent(text);
+      return '<img src="' + esc(imgSrc) + '" alt="QR Code" width="' + sz + '" height="' + sz + '" data-qr-text="' + safe + '" />';
+    }
+
+    function renderStampGridHtml(current, target, isLight, isExpired) {
+      const t = Math.max(2, Number(target) || 10);
+      const c = isExpired ? 0 : Math.max(0, Number(current) || 0);
+      const filled = Math.min(c, t);
+      let html = '<div class="stamp-grid" style="grid-template-columns:repeat(' + (t <= 8 ? 4 : 5) + ',minmax(0,1fr));">';
+      for (let i = 1; i <= t; i++) {
+        const isFree = i === t;
+        const isFill = i <= filled;
+        const cls = 'stamp-slot' + (isLight ? ' light' : '') + (isFree ? ' free-slot' : '') + (isFill ? ' filled' : '');
+        html += '<div class="' + cls + '">';
+        if (isFill) {
+          html += '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+          if (isFree) html += '<span style="font-size:9px;margin-top:2px;">GRATIS</span>';
+        } else {
+          html += isFree ? '<span style="font-size:10px;line-height:1.1;text-align:center;">GRATIS<br>1X</span>' : String(i);
+        }
+        html += '</div>';
+      }
+      html += '</div>';
+      return html;
+    }
+
+    // Inline SVG Bar Chart — Tren 14 Hari
+    function renderTrendChartSvg(trend) {
+      if (!trend || !trend.length) return '<div class="muted small">Belum ada data.</div>';
+      const w = 680, h = 210, padL = 36, padR = 14, padT = 18, padB = 34;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const maxVal = Math.max(5, ...trend.map(d => Math.max(Number(d.stempel) || 0, Number(d.klaim_qty) || 0)));
+      const step = plotW / trend.length;
+      const barW = Math.max(6, Math.min(18, step * 0.42));
+
+      let svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;max-width:' + w + 'px;height:auto;display:block;">';
+      // Horizontal grid
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + (plotH * g) / 4;
+        const val = Math.round(maxVal * (1 - g / 4));
+        svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (w - padR) + '" y2="' + y + '" stroke="#E2E8F0" stroke-width="1"/>';
+        svg += '<text x="' + (padL - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10" fill="#64748B">' + val + '</text>';
+      }
+      trend.forEach((d, idx) => {
+        const cx = padL + idx * step + step / 2;
+        const st = Number(d.stempel) || 0;
+        const kl = Number(d.klaim_qty) || 0;
+        const stH = (st / maxVal) * plotH;
+        const klH = (kl / maxVal) * plotH;
+        const lbl = String(d.tanggal || '').slice(5);
+        svg += '<rect x="' + (cx - barW - 1) + '" y="' + (padT + plotH - stH) + '" width="' + barW + '" height="' + stH + '" rx="3" fill="#123456"><title>' + esc(d.tanggal) + ': +' + st + ' stempel</title></rect>';
+        svg += '<rect x="' + (cx + 1) + '" y="' + (padT + plotH - klH) + '" width="' + barW + '" height="' + klH + '" rx="3" fill="#0E8F64"><title>' + esc(d.tanggal) + ': ' + kl + ' klaim gratis</title></rect>';
+        if (idx % 2 === 0 || idx === trend.length - 1) {
+          svg += '<text x="' + cx + '" y="' + (h - 12) + '" text-anchor="middle" font-size="9.5" fill="#475569">' + esc(lbl) + '</text>';
+        }
+      });
+      svg += '</svg>';
+      return svg;
+    }
+
+    // Inline SVG Horizontal Bar Chart — General
+    function renderHorizBars(items, colorHex, valFormatter) {
+      if (!items || !items.length) return '<div class="muted small">Belum ada data.</div>';
+      const maxVal = Math.max(1, ...items.map(it => Number(it.value) || 0));
+      let html = '<div style="display:flex;flex-direction:column;gap:9px;">';
+      items.forEach(it => {
+        const pct = Math.max(2, Math.round(((Number(it.value) || 0) / maxVal) * 100));
+        html += '<div>' +
+          '<div class="flex-between small" style="margin-bottom:3px;"><span class="fw-bold">' + esc(it.label) + '</span><span class="num fw-bold" style="color:' + colorHex + ';">' + esc(valFormatter ? valFormatter(it.value) : fmtNum(it.value)) + '</span></div>' +
+          '<div style="height:12px;background:#EEF2F6;border-radius:999px;overflow:hidden;">' +
+          '<div style="height:100%;width:' + (Number(it.value) > 0 ? pct : 0) + '%;background:' + (it.color || colorHex) + ';border-radius:999px;"></div></div></div>';
+      });
+      html += '</div>';
+      return html;
+    }
+
+    // =========================================================================
+    // HEADER & SHELL
+    // =========================================================================
+    function renderHeader(subtitle, showAuthControls) {
+      const syncDot = STATE.syncOk === true ? 'ok' : (STATE.syncOk === false ? 'err' : '');
+      const syncText = STATE.syncOk === true ? ('Sinkron ' + fmtTimeShort(STATE.lastSync))
+        : (STATE.syncOk === false ? 'Koneksi Bermasalah' : 'Siap');
+      return '<div class="barber-stripe"></div>' +
+        '<header class="app-header"><div class="header-inner">' +
+        '<div class="brand"><div class="brand-mark">H</div><div>' +
+        '<div class="brand-title">HAIRCULES EXPRESS</div>' +
+        '<div class="brand-sub">' + esc(subtitle) + '</div></div></div>' +
+        '<div class="header-actions">' +
+        (showAuthControls ? (
+          '<span class="sync-pill"><span class="sync-dot ' + syncDot + '"></span>' + esc(syncText) + '</span>' +
+          '<button class="btn btn-sm btn-ghost-white" onclick="refreshCurrentView()">Segarkan</button>' +
+          '<button class="btn btn-sm btn-ghost-white" onclick="doLogout()">Keluar</button>'
+        ) : '') +
+        '</div></div></header>';
+    }
+
+    function renderNotConfigured() {
+      return renderHeader('Setup Awal Diperlukan', false) +
+        '<div class="container-narrow" style="padding-top:32px;">' +
+        '<div class="card card-gold">' +
+        '<div class="card-title">Hubungkan Aplikasi ke Google Sheets</div>' +
+        '<p class="small" style="margin:0 0 10px;">File <strong>index.html</strong> ini belum terhubung ke URL Web App Google Apps Script. Agar data pelanggan dari HP dan tablet cabang langsung tersimpan otomatis:</p>' +
+        '<ol class="small" style="padding-left:18px;margin:0 0 12px;line-height:1.7;">' +
+        '<li>Buka Google Sheets HO → <strong>Ekstensi → Apps Script</strong>, tempel isi <strong>Code.gs</strong>, lalu jalankan <strong>setupDatabase</strong>.</li>' +
+        '<li>Klik <strong>Terapkan → Deployment baru → Aplikasi web</strong> (Jalankan sebagai: Saya, Akses: <strong>Siapa saja</strong>).</li>' +
+        '<li>Salin URL berakhiran <span class="mono">/exec</span>, lalu tempel menggantikan teks <span class="mono">PASTE_URL_EXEC_APPS_SCRIPT_DI_SINI</span> di bagian atas kode <strong>index.html</strong>.</li>' +
+        '<li>Unggah ulang folder ke Netlify Drop.</li>' +
+        '</ol>' +
+        '<div class="alert alert-info small" style="margin:0;">Semua daftar cabang, tarif reward, bonus daftar, masa berlaku 6 bulan, S&amp;K, dan PIN dikontrol penuh dari Google Sheets tanpa perlu mengubah kode HTML lagi.</div>' +
+        '</div></div>';
+    }
+
+    // =========================================================================
+    // VIEW: PORTAL LANDING (hanya jika dibuka tanpa parameter ?cabang=...)
+    // =========================================================================
+    function renderPortal() {
+      const branches = (STATE.publicConfig && STATE.publicConfig.branches) || [];
+      const activeBranches = branches.filter(b => b.status === 'AKTIF');
+      return renderHeader('Loyalty System — Pilih Akses', false) +
+        '<div class="container-narrow" style="padding-top:24px;">' +
+        '<div class="card-navy" style="text-align:center;">' +
+        '<div style="font-size:12px;font-weight:700;color:var(--gold);letter-spacing:0.08em;text-transform:uppercase;">Program Loyalitas Pelanggan</div>' +
+        '<h1 style="font-size:22px;margin-top:6px;">10x Cukur Gratis 1x Haircut</h1>' +
+        '<div class="small" style="color:#CBD5E1;margin-top:6px;">Data setiap cabang terpisah &amp; terproteksi PIN server-side</div>' +
+        '</div>' +
+        '<div class="card">' +
+        '<div class="card-title">Masuk ke Mode Outlet / Owner Cabang</div>' +
+        '<div class="field"><label for="portalBranch">Pilih Cabang</label>' +
+        '<select id="portalBranch" class="input">' +
+        (activeBranches.length
+          ? activeBranches.map(b => '<option value="' + esc(b.kode_cabang) + '">' + esc(b.nama_cabang) + ' (' + esc(b.kode_cabang) + ')</option>').join('')
+          : '<option value="">Memuat daftar cabang...</option>') +
+        '</select></div>' +
+        '<div class="grid-2">' +
+        '<button class="btn btn-navy btn-block" onclick="goPortal(\'outlet\')">Mode Outlet</button>' +
+        '<button class="btn btn-outline btn-block" onclick="goPortal(\'owner\')">Dashboard Owner</button>' +
+        '</div>' +
+        '<button class="btn btn-gold btn-block mt-2" onclick="goPortal(\'daftar\')">Buka Form Daftar Pelanggan</button>' +
+        '</div>' +
+        '<div class="card" style="text-align:center;">' +
+        '<div class="card-title" style="justify-content:center;">Manajemen Pusat (HO)</div>' +
+        '<button class="btn btn-emerald btn-block" onclick="window.location.href=BASE_URL+\'?mode=ho\'">Masuk Dashboard HO</button>' +
+        '</div>' +
+        '<div class="footer-note">Haircules Express Barbershop · Loyalty v' + APP_VER + '</div>' +
+        '</div>';
+    }
+
+    function goPortal(target) {
+      const sel = document.getElementById('portalBranch');
+      const code = sel ? sel.value : '';
+      if (!code) { toast('Pilih cabang terlebih dahulu.', 'err'); return; }
+      if (target === 'outlet') window.location.href = buildBranchUrl(code);
+      if (target === 'owner') window.location.href = buildBranchUrl(code, { mode: 'owner' });
+      if (target === 'daftar') window.location.href = buildBranchUrl(code, { mode: 'daftar' });
+    }
+
+    // =========================================================================
+    // VIEW: LOGIN PIN (Outlet / Owner / HO) — diverifikasi di server Apps Script
+    // =========================================================================
+    function renderLoginView(role, branchCode) {
+      const branches = (STATE.publicConfig && STATE.publicConfig.branches) || [];
+      const bObj = branches.find(b => b.kode_cabang === branchCode);
+      const roleTitle = role === 'ho' ? 'Dashboard HO (Semua Cabang)'
+        : role === 'owner' ? ('Dashboard Owner — ' + (bObj ? bObj.nama_cabang : branchCode))
+        : ('Mode Outlet — ' + (bObj ? bObj.nama_cabang : branchCode));
+
+      const roleHint = role === 'ho' ? 'Masukkan PIN HO dari tab Pengaturan Google Sheets.'
+        : role === 'owner' ? 'Masukkan PIN Owner cabang ini (akses terpisah dari cabang lain).'
+        : 'Masukkan PIN Outlet cabang ini untuk mencatat stempel & klaim.';
+
+      return renderHeader(roleTitle, false) +
+        '<div class="container-narrow" style="padding-top:30px;">' +
+        '<div class="card">' +
+        '<div style="text-align:center;margin-bottom:16px;">' +
+        '<span class="badge ' + (role === 'ho' ? 'b-emerald' : role === 'owner' ? 'b-gold' : 'b-navy') + '">' +
+        esc(role === 'ho' ? 'HEAD OFFICE' : role === 'owner' ? ('OWNER · ' + branchCode) : ('OUTLET · ' + branchCode)) +
+        '</span>' +
+        '<h2 style="font-size:20px;color:var(--navy);margin-top:8px;">' + esc(roleTitle) + '</h2>' +
+        '<p class="small muted" style="margin:6px 0 0;">' + esc(roleHint) + '</p>' +
+        '</div>' +
+        (role === 'owner' && !branchCode ? (
+          '<div class="field"><label for="loginBranchSel">Pilih Cabang</label>' +
+          '<select id="loginBranchSel" class="input">' +
+          branches.map(b => '<option value="' + esc(b.kode_cabang) + '">' + esc(b.nama_cabang) + ' (' + esc(b.kode_cabang) + ')</option>').join('') +
+          '</select></div>'
+        ) : '') +
+        '<form onsubmit="submitLogin(event, \'' + role + '\', \'' + esc(branchCode) + '\')">' +
+        '<div class="field"><label for="loginPin">PIN Akses</label>' +
+        '<input id="loginPin" class="input pin-input" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="••••••" required /></div>' +
+        '<div id="loginErr" class="alert alert-crimson hidden"></div>' +
+        '<button id="loginBtn" type="submit" class="btn btn-navy btn-lg btn-block">Masuk</button>' +
+        '</form>' +
+        (role === 'outlet' && branchCode ? (
+          '<div class="flex-between mt-3" style="font-size:12.5px;">' +
+          '<a href="' + esc(buildBranchUrl(branchCode, { mode: 'daftar' })) + '">Form Daftar Pelanggan</a>' +
+          '<a href="' + esc(buildBranchUrl(branchCode, { mode: 'owner' })) + '">Akses Owner Cabang</a>' +
+          '</div>'
+        ) : '') +
+        '</div>' +
+        '<div class="footer-note">PIN diverifikasi langsung di server Google Sheets &amp; sesi berakhir otomatis setelah 6 jam.</div>' +
+        '</div>';
+    }
+
+    async function submitLogin(ev, role, fixedCode) {
+      ev.preventDefault();
+      const pinEl = document.getElementById('loginPin');
+      const errEl = document.getElementById('loginErr');
+      const btn = document.getElementById('loginBtn');
+      const selEl = document.getElementById('loginBranchSel');
+      const code = fixedCode || (selEl ? selEl.value : '');
+      const pin = pinEl ? pinEl.value.trim() : '';
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spin"></span> Memverifikasi...';
+
+      const res = await apiPost({ action: 'login', role, cabang: code, pin });
+      btn.disabled = false;
+      btn.textContent = 'Masuk';
+
+      if (!res.ok) {
+        errEl.textContent = res.message || 'PIN tidak valid.';
+        errEl.classList.remove('hidden');
+        if (pinEl) { pinEl.value = ''; pinEl.focus(); }
+        return;
+      }
+      saveSession(res.session);
+      if (role === 'owner' && !fixedCode && code) {
+        window.history.replaceState({}, '', buildBranchUrl(code, { mode: 'owner' }));
+        STATE.route = parseRoute();
+      }
+      await refreshCurrentView();
+    }
+
+    async function doLogout() {
+      if (STATE.session && STATE.session.token) {
+        apiPost({ action: 'logout', session_token: STATE.session.token });
+      }
+      saveSession(null);
+      STATE.outletData = null;
+      STATE.ownerData = null;
+      STATE.hoData = null;
+      STATE.selectedMemberId = null;
+      render();
+    }
+
+    // =========================================================================
+    // VIEW: CUSTOMER SELF-REGISTRATION (?cabang=KODE&mode=daftar)
+    // TERKUNCI: TANPA MENU OUTLET / OWNER / HO / RESET / +1
+    // =========================================================================
+    function renderCustomerRegister() {
+      const cfg = STATE.publicConfig;
+      const branch = cfg && cfg.branch;
+      const settings = (cfg && cfg.settings) || { target_stempel: 10, masa_berlaku_hari: 180, teks_sk_singkat: '' };
+      if (STATE.customerCard) return renderCustomerCardView(true);
+
+      const branchName = branch ? branch.nama_cabang : STATE.route.cabang;
+      const isInactive = branch && branch.status !== 'AKTIF';
+
+      return renderHeader('Daftar Member — ' + branchName, false) +
+        '<div class="container-narrow" style="padding-top:18px;">' +
+        '<div class="card-navy" style="text-align:center;padding:18px;">' +
+        '<span class="badge b-gold">PROGRAM LOYALTY</span>' +
+        '<h1 style="font-size:21px;margin-top:8px;">Cukur ' + esc(settings.target_stempel) + 'x Gratis 1x Haircut</h1>' +
+        '<div class="small" style="color:#CBD5E1;margin-top:5px;">Cabang <strong>' + esc(branchName) + '</strong> · Tanpa download aplikasi · &lt; 10 detik</div>' +
+        (branch && branch.bonus_effective ? '<div class="mt-2"><span class="badge b-emerald">BONUS +1 Stempel Langsung Saat Daftar!</span></div>' : '') +
+        '</div>' +
+        (isInactive ? (
+          '<div class="alert alert-crimson">Mohon maaf, pendaftaran member cabang ini sedang tidak aktif sementara. Silakan hubungi staf outlet.</div>'
+        ) : (
+          '<div class="card">' +
+          '<form onsubmit="submitCustomerRegister(event)">' +
+          '<div class="field"><label for="regNama">Nama Lengkap *</label>' +
+          '<input id="regNama" class="input input-lg" type="text" maxlength="80" placeholder="Contoh: Budi Santoso" required /></div>' +
+          '<div class="field"><label for="regWa">Nomor WhatsApp Aktif *</label>' +
+          '<input id="regWa" class="input input-lg" type="tel" inputmode="tel" maxlength="20" placeholder="Contoh: 081234567890" required />' +
+          '<div class="hint">Digunakan sebagai identitas kartu digital Anda di cabang ini.</div></div>' +
+          '<div class="field"><label>Catatan Gaya Rambut Favorit (Opsional)</label>' +
+          '<div class="chips mb-2">' +
+          HAIR_PRESETS.map(p => '<button type="button" class="chip ' + (STATE.customerHairChips.includes(p) ? 'active' : '') + '" onclick="toggleHairChip(\'' + esc(p) + '\')">' + esc(p) + '</button>').join('') +
+          '</div>' +
+          '<input id="regHairNote" class="input" type="text" maxlength="120" placeholder="Tambahan detail, mis: samping 0.5, atas rapikan sedikit" /></div>' +
+          '<label style="display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:var(--muted);margin:10px 0 14px;cursor:pointer;">' +
+          '<input id="regConsent" type="checkbox" style="margin-top:2px;width:18px;height:18px;" ' + (STATE.customerConsent ? 'checked' : '') + ' onchange="STATE.customerConsent=this.checked" required />' +
+          '<span>Saya setuju nama, nomor WhatsApp, dan catatan gaya rambut disimpan untuk program loyalty <strong>Haircules Express ' + esc(branchName) + '</strong>.</span></label>' +
+          (STATE.customerDupMsg ? '<div class="alert alert-gold">' + esc(STATE.customerDupMsg) + '</div>' : '') +
+          '<div id="regErr" class="alert alert-crimson hidden"></div>' +
+          '<button id="regBtn" type="submit" class="btn btn-gold btn-lg btn-block">Daftar &amp; Buat Kartu Digital</button>' +
+          '</form></div>'
+        )) +
+        '<div class="card small muted" style="line-height:1.55;">' +
+        '<strong style="color:var(--navy);">Syarat &amp; Ketentuan Singkat:</strong><br>' + esc(settings.teks_sk_singkat) +
+        '</div>' +
+        '<div class="footer-note">Haircules Express Barbershop · ' + esc(branchName) + '</div>' +
+        '</div>';
+    }
+
+    function toggleHairChip(preset) {
+      const idx = STATE.customerHairChips.indexOf(preset);
+      if (idx === -1) STATE.customerHairChips.push(preset);
+      else STATE.customerHairChips.splice(idx, 1);
+      // Preserve typed values across re-render
+      const n = document.getElementById('regNama')?.value || '';
+      const w = document.getElementById('regWa')?.value || '';
+      const h = document.getElementById('regHairNote')?.value || '';
+      render();
+      if (document.getElementById('regNama')) document.getElementById('regNama').value = n;
+      if (document.getElementById('regWa')) document.getElementById('regWa').value = w;
+      if (document.getElementById('regHairNote')) document.getElementById('regHairNote').value = h;
+    }
+
+    async function submitCustomerRegister(ev) {
+      ev.preventDefault();
+      const nama = document.getElementById('regNama').value.trim();
+      const no_wa = document.getElementById('regWa').value.trim();
+      const customNote = document.getElementById('regHairNote').value.trim();
+      const consent = document.getElementById('regConsent').checked;
+      const noteParts = [...STATE.customerHairChips];
+      if (customNote) noteParts.push(customNote);
+      const hair_note = noteParts.join(', ').slice(0, 120);
+
+      const btn = document.getElementById('regBtn');
+      const errEl = document.getElementById('regErr');
+      errEl.classList.add('hidden');
+      STATE.customerDupMsg = '';
+
+      if (!STATE.pendingTxId.reg) STATE.pendingTxId.reg = newTxId('REG');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spin"></span> Membuat kartu...';
+
+      const res = await apiPost({
+        action: 'register_member',
+        cabang: STATE.route.cabang,
+        nama, no_wa, hair_note, consent,
+        tx_id: STATE.pendingTxId.reg
+      });
+      btn.disabled = false;
+      btn.textContent = 'Daftar & Buat Kartu Digital';
+
+      if (!res.ok) {
+        if (res.code === 'DUPLICATE_MEMBER') {
+          STATE.pendingTxId.reg = null;
+          STATE.customerDupMsg = res.message;
+          render();
+          // Restore inputs
+          if (document.getElementById('regNama')) document.getElementById('regNama').value = nama;
+          if (document.getElementById('regWa')) document.getElementById('regWa').value = no_wa;
+          if (document.getElementById('regHairNote')) document.getElementById('regHairNote').value = customNote;
+          return;
+        }
+        errEl.textContent = res.message || 'Gagal mendaftar. Silakan coba lagi.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      STATE.pendingTxId.reg = null;
+      STATE.customerCard = res.card;
+      STATE.customerBranch = res.branch;
+      STATE.customerSettings = res.settings;
+      STATE.customerRegisteredNow = true;
+      // Ganti URL ke kartu pribadi agar mudah di-bookmark pelanggan
+      if (res.card && res.card.card_token) {
+        window.history.replaceState({}, '', buildBranchUrl(res.branch.kode_cabang, { card: res.card.card_token }));
+      }
+      toast('Kartu member digital berhasil dibuat!', 'ok');
+      render();
+    }
+
+    // =========================================================================
+    // VIEW: CUSTOMER PERSONAL DIGITAL CARD (?cabang=KODE&card=TOKEN)
+    // =========================================================================
+    function renderCustomerCardView(justRegistered) {
+      const card = STATE.customerCard;
+      const branch = STATE.customerBranch || (STATE.publicConfig && STATE.publicConfig.branch);
+      const settings = STATE.customerSettings || (STATE.publicConfig && STATE.publicConfig.settings) || { target_stempel: 10, masa_berlaku_hari: 180, teks_sk_singkat: '' };
+      if (!card) {
+        return renderHeader('Kartu Member', false) +
+          '<div class="container-narrow" style="padding-top:28px;"><div class="alert alert-crimson">Kartu member tidak ditemukan atau link tidak valid.</div></div>';
+      }
+      const target = Number(settings.target_stempel) || 10;
+      const eff = Number(card.effective_stamps) || 0;
+      const isReady = !card.is_expired && eff >= target;
+      const carry = Math.max(0, eff - target);
+      const remain = Math.max(0, target - eff);
+      const cardUrl = buildBranchUrl(branch.kode_cabang, { card: card.card_token });
+      const waSelfText = 'Kartu Member Digital Haircules Express ' + branch.nama_cabang + ':\n' + cardUrl;
+      const waSelfUrl = 'https://wa.me/?text=' + encodeURIComponent(waSelfText);
+
+      let expiryText = '';
+      if (Number(settings.masa_berlaku_hari) > 0) {
+        if (card.is_expired) expiryText = '<span class="badge b-crimson">Stempel lama (' + esc(card.stamps) + ') hangus (&gt;' + esc(settings.masa_berlaku_hari) + ' hari)</span>';
+        else if (eff > 0 && card.expires_at) {
+          expiryText = '<span class="badge ' + (card.is_expiring_soon ? 'b-crimson' : 'b-navy') + '">Berlaku s.d. ' + esc(fmtDateId(card.expires_at)) + (card.is_expiring_soon ? ' (' + esc(card.days_left) + ' hr lagi!)' : '') + '</span>';
+        } else expiryText = '<span class="badge b-slate">Masa berlaku 6 bulan dihitung dari kunjungan pertama</span>';
+      }
+
+      return renderHeader('Kartu Member — ' + branch.nama_cabang, false) +
+        '<div class="container-narrow" style="padding-top:16px;">' +
+        (justRegistered ? '<div class="alert alert-emerald"><strong>Pendaftaran Berhasil!</strong> Simpan atau kirim link kartu ini ke WhatsApp Anda agar mudah ditunjukkan saat kunjungan berikutnya.</div>' : '') +
+        '<div class="card-navy">' +
+        '<div class="flex-between">' +
+        '<div><div style="font-size:11px;font-weight:700;color:var(--gold);letter-spacing:0.08em;">HAIRCULES EXPRESS · ' + esc(branch.kode_cabang) + '</div>' +
+        '<div class="font-head" style="font-size:21px;margin-top:2px;">' + esc(card.nama) + '</div>' +
+        '<div class="small" style="color:#CBD5E1;">' + esc(card.no_wa_masked) + '</div></div>' +
+        '<div style="text-align:right;"><div style="font-size:11px;color:#CBD5E1;">STEMPEL</div>' +
+        '<div class="font-head num" style="font-size:28px;color:var(--gold);line-height:1.05;">' + esc(eff) + '<span style="font-size:16px;color:#E2E8F0;">/' + esc(target) + '</span></div></div>' +
+        '</div>' +
+        (isReady ? (
+          '<div style="margin-top:12px;background:var(--emerald);color:#fff;padding:10px 12px;border-radius:10px;font-weight:700;text-align:center;">' +
+          'Siap Klaim 1x Haircut Gratis!' + (carry > 0 ? ' (Sisa +' + carry + ' stempel tetap tersimpan)' : '') + '</div>'
+        ) : '') +
+        renderStampGridHtml(eff, target, false, card.is_expired) +
+        '<div class="flex-between small" style="color:#CBD5E1;">' +
+        '<span>' + (isReady ? 'Tunjukkan kartu ini ke outlet.' : ('Kurang <strong>' + remain + ' stempel</strong> lagi untuk gratis 1x Haircut')) + '</span>' +
+        '<span>Total klaim: ' + esc(card.total_redeems) + 'x</span>' +
+        '</div>' +
+        (card.hair_note ? '<div style="margin-top:12px;background:rgba(255,255,255,0.09);padding:9px 11px;border-radius:9px;font-size:12.5px;"><strong>Catatan Gaya Rambut:</strong> ' + esc(card.hair_note) + '</div>' : '') +
+        '</div>' +
+
+        '<div class="card" style="text-align:center;">' +
+        '<div class="mb-2">' + expiryText + '</div>' +
+        '<div class="small muted mb-2">Tunjukkan QR ini saat bayar di outlet untuk tambah stempel 2 detik:</div>' +
+        '<div class="qr-box">' + makeQrHtml(cardUrl, 185) + '</div>' +
+        '<div class="grid-2 mt-3">' +
+        '<a class="btn btn-emerald" href="' + esc(waSelfUrl) + '" target="_blank" rel="noopener">Simpan ke WA Saya</a>' +
+        '<button class="btn btn-outline" onclick="copyText(\'' + esc(cardUrl) + '\', \'Link kartu\')">Salin Link Kartu</button>' +
+        '</div>' +
+        '<div class="hint mt-2">Tips: Bookmark halaman ini atau pilih <em>Tambahkan ke layar utama</em> di browser HP Anda.</div>' +
+        '</div>' +
+
+        '<div class="card small muted" style="line-height:1.55;">' +
+        '<strong style="color:var(--navy);">Syarat &amp; Ketentuan:</strong><br>' + esc(settings.teks_sk_singkat) +
+        '</div>' +
+        '<div class="footer-note">Haircules Express Barbershop · ' + esc(branch.nama_cabang) + '</div>' +
+        '</div>';
+    }
+
+    // =========================================================================
+    // VIEW: MODE OUTLET (?cabang=KODE) — CEPAT (< 10 DETIK), TANPA KAPSTER
+    // =========================================================================
+    function renderOutlet() {
+      const data = STATE.outletData;
+      if (!data) return renderHeader('Outlet ' + STATE.route.cabang, true) + '<div class="container"><div class="card" style="text-align:center;padding:30px;"><span class="spin" style="border-top-color:var(--navy);border-color:#CBD5E1;width:28px;height:28px;"></span><div class="mt-2 muted">Memuat data cabang...</div></div></div>';
+
+      const b = data.branch;
+      const st = data.settings;
+      const sum = data.summary;
+
+      return renderHeader('Outlet ' + b.nama_cabang + ' (' + b.kode_cabang + ')', true) +
+        '<div class="container">' +
+        '<div class="tabs">' +
+        '<button class="tab-btn ' + (STATE.outletTab === 'stamp' ? 'active' : '') + '" onclick="switchOutletTab(\'stamp\')">1. Stempel Cepat</button>' +
+        '<button class="tab-btn ' + (STATE.outletTab === 'qr' ? 'active' : '') + '" onclick="switchOutletTab(\'qr\')">2. QR Daftar Mandiri</button>' +
+        '<button class="tab-btn ' + (STATE.outletTab === 'log' ? 'active' : '') + '" onclick="switchOutletTab(\'log\')">3. Member &amp; Log</button>' +
+        '</div>' +
+        (STATE.outletTab === 'stamp' ? renderOutletStampTab(data, b, st, sum) : '') +
+        (STATE.outletTab === 'qr' ? renderOutletQrTab(b, st) : '') +
+        (STATE.outletTab === 'log' ? renderOutletLogTab(data, b, st) : '') +
+        '<div class="footer-note">Khusus cabang <strong>' + esc(b.nama_cabang) + '</strong> · Berlaku khusus layanan Haircut (10x gratis 1x).</div>' +
+        '</div>';
+    }
+
+    function switchOutletTab(tab) {
+      STATE.outletTab = tab;
+      render();
+    }
+
+    function renderOutletStampTab(data, b, st, sum) {
+      const q = STATE.searchQuery.trim().toLowerCase();
+      const qDigits = q.replace(/\D/g, '');
+      const target = Number(st.target_stempel) || 10;
+
+      let matches = [];
+      if (q.length >= 2) {
+        matches = (data.members || []).filter(m => {
+          if (qDigits && qDigits.length >= 3 && (m.last4.includes(qDigits) || String(m.no_wa).includes(qDigits))) return true;
+          if (m.nama.toLowerCase().includes(q)) return true;
+          if (m.member_id.toLowerCase().includes(q)) return true;
+          if (m.card_token.toLowerCase() === q) return true;
+          return false;
+        }).slice(0, 12);
+      }
+
+      const selected = STATE.selectedMemberId
+        ? (data.members || []).find(m => m.member_id === STATE.selectedMemberId)
+        : null;
+
+      return '<div class="grid-4 mb-3">' +
+        '<div class="kpi"><div class="kpi-label">Stempel Hari Ini</div><div class="kpi-val">' + fmtNum(sum.stamps_today) + '</div><div class="kpi-sub">Cocokkan dg Haircut PAID</div></div>' +
+        '<div class="kpi emerald"><div class="kpi-label">Klaim Gratis</div><div class="kpi-val">' + fmtNum(sum.redeems_today) + '</div><div class="kpi-sub">Hari ini (' + esc(fmtRp(b.tarif_reward_haircut)) + '/x)</div></div>' +
+        '<div class="kpi gold"><div class="kpi-label">Member Baru</div><div class="kpi-val">' + fmtNum(sum.new_members_today) + '</div><div class="kpi-sub">Hari ini</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Total Member</div><div class="kpi-val">' + fmtNum(sum.total_member) + '</div><div class="kpi-sub">Cabang ' + esc(b.kode_cabang) + '</div></div>' +
+        '</div>' +
+
+        '<div class="card">' +
+        '<div class="card-title">Cari Member (4 Digit Akhir HP / Nama / QR)</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+        '<input id="outletSearch" class="input input-lg" style="flex:1 1 220px;" type="text" placeholder="Ketik 4 digit akhir WA atau nama..." value="' + esc(STATE.searchQuery) + '" oninput="onOutletSearch(this.value)" />' +
+        '<button class="btn btn-gold btn-lg" onclick="openQrScannerModal()">Scan QR</button>' +
+        '<button class="btn btn-outline btn-lg" onclick="openManualRegisterModal()">+ Daftar Manual</button>' +
+        '</div>' +
+        (q.length >= 2 ? (
+          '<div class="mt-3">' +
+          (matches.length > 1 ? '<div class="alert alert-gold small mb-2"><strong>Perhatian:</strong> Ditemukan ' + matches.length + ' member cocok. Pastikan nama &amp; nomor WA tersamar sudah benar sebelum menambah stempel.</div>' : '') +
+          (matches.length === 0
+            ? '<div class="small muted" style="padding:8px 0;">Tidak ada member cocok dengan "<strong>' + esc(STATE.searchQuery) + '</strong>". Minta pelanggan scan QR Daftar Mandiri atau klik <strong>+ Daftar Manual</strong>.</div>'
+            : matches.map(m => renderMemberMatchRow(m, target, m.member_id === STATE.selectedMemberId)).join('')) +
+          '</div>'
+        ) : '<div class="hint mt-2">Contoh: ketik 4 angka terakhir nomor WA pelanggan, lalu pilih member yang tepat.</div>') +
+        '</div>' +
+
+        (selected ? renderSelectedMemberPanel(selected, b, st) : '');
+    }
+
+    function renderMemberMatchRow(m, target, isSelected) {
+      const eff = Number(m.effective_stamps) || 0;
+      const isReady = !m.is_expired && eff >= target;
+      return '<div class="member-row ' + (isSelected ? 'selected' : '') + '" onclick="selectMember(\'' + esc(m.member_id) + '\')">' +
+        '<div style="min-width:0;">' +
+        '<div class="fw-bold">' + esc(m.nama) + ' <span class="muted small mono">' + esc(m.no_wa_masked) + '</span></div>' +
+        '<div class="small muted">' + (m.hair_note ? esc(m.hair_note) : 'Belum ada catatan gaya rambut') + '</div>' +
+        '</div>' +
+        '<div style="text-align:right;flex-shrink:0;">' +
+        '<div class="font-head num" style="font-size:16px;color:var(--navy);">' + eff + '/' + target + '</div>' +
+        (m.is_expired ? '<span class="badge b-crimson">Hangus &gt;6 bln</span>'
+          : isReady ? '<span class="badge b-emerald">Siap Klaim!</span>'
+          : m.is_expiring_soon ? '<span class="badge b-gold">Hampir Hangus</span>'
+          : '<span class="badge b-navy">Aktif</span>') +
+        '</div></div>';
+    }
+
+    function renderSelectedMemberPanel(m, b, st) {
+      const target = Number(st.target_stempel) || 10;
+      const eff = Number(m.effective_stamps) || 0;
+      const isReady = !m.is_expired && eff >= target;
+      const carry = Math.max(0, eff - target);
+      const pct = Math.min(100, Math.round((eff / target) * 100));
+      const cardUrl = buildBranchUrl(b.kode_cabang, { card: m.card_token });
+
+      const sisaInfo = isReady ? 'SIAP KLAIM 1x Haircut Gratis!'
+        : ('kurang ' + (target - eff) + ' stempel lagi untuk gratis 1x Haircut');
+      const expiryInfo = Number(st.masa_berlaku_hari) > 0 && eff > 0 && m.expires_at
+        ? ('Berlaku s.d. ' + fmtDateId(m.expires_at) + '.')
+        : '';
+      const waMsg = buildWaMessage(st.template_pesan_wa, {
+        nama: m.nama, cabang: b.nama_cabang, stempel: eff, target,
+        sisa_info: sisaInfo, expiry_info: expiryInfo, link_kartu: cardUrl
+      });
+      const waUrl = 'https://wa.me/' + encodeURIComponent(m.no_wa) + '?text=' + encodeURIComponent(waMsg);
+
+      return '<div class="card" style="border:2px solid var(--navy);">' +
+        '<div class="flex-between">' +
+        '<div><div class="small muted mono">' + esc(m.member_id) + '</div>' +
+        '<h3 style="font-size:20px;color:var(--navy);">' + esc(m.nama) + '</h3>' +
+        '<div class="small fw-bold" style="color:var(--muted);">' + esc(m.no_wa_masked) + ' · Kunjungan: ' + fmtNum(m.total_visits) + ' · Klaim: ' + fmtNum(m.total_redeems) + 'x</div>' +
+        '</div>' +
+        '<div style="text-align:right;">' +
+        '<div class="font-head num" style="font-size:30px;color:var(--navy);line-height:1;">' + eff + '<span style="font-size:17px;color:var(--muted);">/' + target + '</span></div>' +
+        (m.is_expired ? '<span class="badge b-crimson mt-2">Hangus (' + m.stamps + ' stempel)</span>'
+          : m.is_expiring_soon ? '<span class="badge b-gold mt-2">Sisa ' + m.days_left + ' hr</span>'
+          : (m.expires_at ? '<div class="small muted mt-2">s.d. ' + esc(fmtDateId(m.expires_at)) + '</div>' : '')) +
+        '</div></div>' +
+
+        '<div class="prog-track mt-3"><div class="prog-fill ' + (isReady ? 'ready' : '') + '" style="width:' + pct + '%;"></div></div>' +
+        renderStampGridHtml(eff, target, true, m.is_expired) +
+
+        (m.is_expired ? '<div class="alert alert-crimson small"><strong>Info:</strong> Stempel lama (<strong>' + m.stamps + '</strong>) sudah melewati ' + st.masa_berlaku_hari + ' hari tanpa kunjungan dan akan otomatis direset ke 0 saat kunjungan baru dicatat.</div>' : '') +
+        (isReady ? '<div class="alert alert-emerald"><strong>Siap Klaim 1x Haircut Gratis!</strong>' + (carry > 0 ? ' (Kelebihan <strong>+' + carry + ' stempel</strong> otomatis tersimpan.)' : '') + '</div>' : '') +
+
+        '<div class="field"><label for="refPosInput">No. Transaksi CukurPro (Opsional, direkomendasikan saat rombongan/klaim)</label>' +
+        '<input id="refPosInput" class="input" type="text" maxlength="60" placeholder="Contoh: SALE-179741..." value="' + esc(STATE.refPosInput) + '" oninput="STATE.refPosInput=this.value" /></div>' +
+
+        '<div class="stamp-actions">' +
+        '<button class="btn btn-emerald btn-lg btn-main-stamp" ' + (STATE.busy ? 'disabled' : '') + ' onclick="submitAddStamps(\'' + esc(m.member_id) + '\', 1)">+1 Haircut</button>' +
+        '<button class="btn btn-navy btn-lg" ' + (STATE.busy ? 'disabled' : '') + ' onclick="openMultiStampConfirm(\'' + esc(m.member_id) + '\', 2)">+2</button>' +
+        '<button class="btn btn-navy btn-lg" ' + (STATE.busy ? 'disabled' : '') + ' onclick="openMultiStampConfirm(\'' + esc(m.member_id) + '\', 3)">+3</button>' +
+        '</div>' +
+
+        '<button class="btn btn-gold btn-lg btn-block" ' + (!isReady || STATE.busy ? 'disabled' : '') + ' onclick="openRedeemModal(\'' + esc(m.member_id) + '\')">Tukar Gratis 1x Haircut (' + esc(fmtRp(b.tarif_reward_haircut)) + ')</button>' +
+
+        '<div class="grid-3 mt-3">' +
+        '<a class="btn btn-outline btn-sm" href="' + esc(waUrl) + '" target="_blank" rel="noopener">Kirim WA</a>' +
+        '<button class="btn btn-outline btn-sm" onclick="openMemberCardPreview(\'' + esc(m.member_id) + '\')">Lihat Kartu QR</button>' +
+        '<button class="btn btn-outline-crimson btn-sm" ' + ((Number(m.stamps) || 0) === 0 ? 'disabled' : '') + ' onclick="openCorrectionModal(\'' + esc(m.member_id) + '\')">Koreksi (-1)</button>' +
+        '</div>' +
+
+        '<div class="field mt-3" style="margin-bottom:0;border-top:1px solid var(--border);padding-top:12px;">' +
+        '<label for="editHairNote">Catatan Gaya Rambut Pelanggan</label>' +
+        '<div style="display:flex;gap:8px;">' +
+        '<input id="editHairNote" class="input" type="text" maxlength="120" value="' + esc(m.hair_note) + '" placeholder="Mis: skin fade 0.5, atas rapikan..." />' +
+        '<button class="btn btn-outline" onclick="saveHairNote(\'' + esc(m.member_id) + '\')">Simpan</button>' +
+        '</div></div>' +
+        '<div class="hint mt-2">Khusus transaksi <strong>Haircut</strong> yang sudah lunas di CukurPro. <em>Beard Shaving</em> saja tidak mendapat stempel. Gunakan +2/+3 untuk rombongan (mis. ayah &amp; anak dalam 1 struk).</div>' +
+        '</div>';
+    }
+
+    function onOutletSearch(val) {
+      STATE.searchQuery = val;
+      const caret = document.getElementById('outletSearch')?.selectionStart;
+      render();
+      const el = document.getElementById('outletSearch');
+      if (el) {
+        el.focus();
+        if (typeof caret === 'number') el.setSelectionRange(caret, caret);
+      }
+    }
+
+    function onOwnerMemberSearch(val) {
+      STATE.ownerMemberSearch = val;
+      const caret = document.getElementById('ownerMemSearch')?.selectionStart;
+      render();
+      const el = document.getElementById('ownerMemSearch');
+      if (el) { el.focus(); if (typeof caret === 'number') el.setSelectionRange(caret, caret); }
+    }
+
+    function selectMember(id) {
+      STATE.selectedMemberId = id;
+      STATE.refPosInput = '';
+      render();
+    }
+
+    async function submitAddStamps(memberId, qty) {
+      if (STATE.busy) return;
+      STATE.busy = true;
+      const txKey = 'st_' + memberId + '_' + qty;
+      if (!STATE.pendingTxId[txKey]) STATE.pendingTxId[txKey] = newTxId('ST');
+      render();
+
+      const res = await apiPost({
+        action: 'add_stamps',
+        session_token: STATE.session.token,
+        cabang: STATE.route.cabang,
+        member_id: memberId,
+        qty,
+        ref_pos: STATE.refPosInput.trim(),
+        tx_id: STATE.pendingTxId[txKey]
+      });
+      STATE.busy = false;
+      if (!res.ok) {
+        toast(res.message || 'Gagal menambah stempel.', 'err');
+        render();
+        return;
+      }
+      STATE.pendingTxId[txKey] = null;
+      STATE.refPosInput = '';
+      closeModal();
+      const expNote = res.expired_dropped > 0 ? (' (stempel lama ' + res.expired_dropped + ' hangus)') : '';
+      toast('Berhasil +' + qty + ' stempel! Total: ' + res.member.effective_stamps + '/' + STATE.outletData.settings.target_stempel + expNote, 'ok');
+      await loadOutletData();
+      STATE.selectedMemberId = memberId;
+      render();
+    }
+
+    function openMultiStampConfirm(memberId, qty) {
+      const m = (STATE.outletData.members || []).find(x => x.member_id === memberId);
+      if (!m) return;
+      STATE.modal = {
+        type: 'confirm_multi',
+        title: 'Konfirmasi +' + qty + ' Stempel (Rombongan)',
+        body: '<p class="small">Member: <strong>' + esc(m.nama) + '</strong> (' + esc(m.no_wa_masked) + ')</p>' +
+          '<div class="alert alert-gold small">Pastikan dalam 1 transaksi CukurPro memang terdapat <strong>' + qty + 'x Haircut lunas</strong> (mis. ayah &amp; anak). Kejadian +2/+3 dicatat otomatis di Audit Log.</div>' +
+          '<div class="field"><label for="modalRefPos">No. Struk CukurPro (Opsional)</label>' +
+          '<input id="modalRefPos" class="input" type="text" maxlength="60" value="' + esc(STATE.refPosInput) + '" placeholder="SALE-..." /></div>' +
+          '<div class="grid-2">' +
+          '<button class="btn btn-outline" onclick="closeModal()">Batal</button>' +
+          '<button class="btn btn-emerald" onclick="STATE.refPosInput=(document.getElementById(\'modalRefPos\').value||\'\');submitAddStamps(\'' + esc(memberId) + '\',' + qty + ')">Ya, +' + qty + ' Stempel</button>' +
+          '</div>'
+      };
+      renderModal();
+    }
+
+    function openRedeemModal(memberId) {
+      const m = (STATE.outletData.members || []).find(x => x.member_id === memberId);
+      if (!m) return;
+      const b = STATE.outletData.branch;
+      const target = Number(STATE.outletData.settings.target_stempel) || 10;
+      const carry = Math.max(0, (Number(m.effective_stamps) || 0) - target);
+      STATE.modal = {
+        type: 'redeem',
+        title: 'Konfirmasi Klaim 1x Haircut Gratis',
+        body: '<div class="alert alert-emerald small">Member <strong>' + esc(m.nama) + '</strong> menukar <strong>' + target + ' stempel</strong> untuk <strong>1x Haircut reguler gratis</strong> senilai <strong>' + esc(fmtRp(b.tarif_reward_haircut)) + '</strong>.' +
+          (carry > 0 ? '<br>Sisa <strong>+' + carry + ' stempel</strong> tetap tersimpan di kartu member.' : '') + '</div>' +
+          '<div class="alert alert-gold small"><strong>Pengingat CukurPro:</strong> Catat transaksi gratis ini dengan diskon 100% / catatan <span class="mono">LOYALTY FREE</span> agar kas harian tidak selisih.</div>' +
+          '<div class="field"><label for="redeemRefPos">No. Transaksi CukurPro (Disarankan)</label>' +
+          '<input id="redeemRefPos" class="input" type="text" maxlength="60" value="' + esc(STATE.refPosInput) + '" placeholder="LOYALTY FREE / SALE-..." /></div>' +
+          '<div class="field"><label for="redeemNote">Catatan (Opsional)</label>' +
+          '<input id="redeemNote" class="input" type="text" maxlength="120" placeholder="Opsional..." /></div>' +
+          '<div id="redeemErr" class="alert alert-crimson hidden"></div>' +
+          '<div class="grid-2">' +
+          '<button class="btn btn-outline" onclick="closeModal()">Batal</button>' +
+          '<button id="redeemGoBtn" class="btn btn-gold" onclick="submitRedeem(\'' + esc(memberId) + '\')">Konfirmasi Gratis 1x!</button>' +
+          '</div>'
+      };
+      renderModal();
+    }
+
+    async function submitRedeem(memberId) {
+      const btn = document.getElementById('redeemGoBtn');
+      const errEl = document.getElementById('redeemErr');
+      const refPos = (document.getElementById('redeemRefPos')?.value || '').trim();
+      const note = (document.getElementById('redeemNote')?.value || '').trim();
+      if (!STATE.pendingTxId['rd_' + memberId]) STATE.pendingTxId['rd_' + memberId] = newTxId('RD');
+      btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Memproses...';
+      errEl.classList.add('hidden');
+
+      const res = await apiPost({
+        action: 'redeem',
+        session_token: STATE.session.token,
+        cabang: STATE.route.cabang,
+        member_id: memberId,
+        ref_pos: refPos, note,
+        tx_id: STATE.pendingTxId['rd_' + memberId]
+      });
+      if (!res.ok) {
+        btn.disabled = false; btn.textContent = 'Konfirmasi Gratis 1x!';
+        errEl.textContent = res.message || 'Gagal memproses klaim.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      STATE.pendingTxId['rd_' + memberId] = null;
+      STATE.refPosInput = '';
+      closeModal();
+      toast('Klaim 1x Haircut Gratis tercatat! Sisa stempel: ' + res.carry_over, 'ok');
+      await loadOutletData();
+      STATE.selectedMemberId = memberId;
+      render();
+    }
+
+    function openCorrectionModal(memberId) {
+      const m = (STATE.outletData.members || []).find(x => x.member_id === memberId);
+      if (!m) return;
+      STATE.modal = {
+        type: 'correction',
+        title: 'Koreksi Stempel (Masuk Audit Log)',
+        body: '<p class="small">Member: <strong>' + esc(m.nama) + '</strong> · Saldo saat ini: <strong>' + esc(m.stamps) + '</strong></p>' +
+          '<div class="field"><label for="corrDelta">Pengurangan</label>' +
+          '<select id="corrDelta" class="input"><option value="-1">-1 stempel</option><option value="-2">-2 stempel</option><option value="-3">-3 stempel</option></select></div>' +
+          '<div class="field"><label for="corrNote">Alasan Koreksi (Wajib) *</label>' +
+          '<input id="corrNote" class="input" type="text" maxlength="150" placeholder="Mis: Salah pilih member / transaksi batal" required /></div>' +
+          '<div class="field"><label for="corrPin">Konfirmasi PIN Akses *</label>' +
+          '<input id="corrPin" class="input pin-input" type="password" inputmode="numeric" placeholder="••••••" required /></div>' +
+          '<div id="corrErr" class="alert alert-crimson hidden"></div>' +
+          '<div class="grid-2">' +
+          '<button class="btn btn-outline" onclick="closeModal()">Batal</button>' +
+          '<button id="corrGoBtn" class="btn btn-crimson" onclick="submitCorrection(\'' + esc(memberId) + '\')">Simpan Koreksi</button>' +
+          '</div>'
+      };
+      renderModal();
+    }
+
+    async function submitCorrection(memberId) {
+      const delta = Number(document.getElementById('corrDelta')?.value || -1);
+      const note = (document.getElementById('corrNote')?.value || '').trim();
+      const pin_confirm = (document.getElementById('corrPin')?.value || '').trim();
+      const errEl = document.getElementById('corrErr');
+      const btn = document.getElementById('corrGoBtn');
+      errEl.classList.add('hidden');
+      if (note.length < 4) { errEl.textContent = 'Alasan wajib minimal 4 karakter.'; errEl.classList.remove('hidden'); return; }
+      if (!pin_confirm) { errEl.textContent = 'PIN konfirmasi wajib diisi.'; errEl.classList.remove('hidden'); return; }
+
+      btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Menyimpan...';
+      const res = await apiPost({
+        action: 'correction',
+        session_token: STATE.session.token,
+        cabang: STATE.route.cabang,
+        member_id: memberId,
+        delta, note, pin_confirm,
+        tx_id: newTxId('COR')
+      });
+      if (!res.ok) {
+        btn.disabled = false; btn.textContent = 'Simpan Koreksi';
+        errEl.textContent = res.message || 'Gagal menyimpan koreksi.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      closeModal();
+      toast('Koreksi dicatat (' + res.actual_delta + ' stempel).', 'ok');
+      await loadOutletData();
+      STATE.selectedMemberId = memberId;
+      render();
+    }
+
+    async function saveHairNote(memberId) {
+      const note = (document.getElementById('editHairNote')?.value || '').trim();
+      const res = await apiPost({
+        action: 'update_hair_note',
+        session_token: STATE.session.token,
+        cabang: STATE.route.cabang,
+        member_id: memberId,
+        hair_note: note
+      });
+      if (!res.ok) { toast(res.message || 'Gagal menyimpan catatan.', 'err'); return; }
+      const idx = (STATE.outletData.members || []).findIndex(m => m.member_id === memberId);
+      if (idx !== -1) STATE.outletData.members[idx] = res.member;
+      toast('Catatan gaya rambut disimpan.', 'ok');
+    }
+
+    function openManualRegisterModal() {
+      STATE.modal = {
+        type: 'manual_reg',
+        title: 'Tambah Member Manual',
+        body: '<p class="small muted">Gunakan bila HP pelanggan mati/tanpa sinyal. Nomor WA dinormalisasi otomatis.</p>' +
+          '<div class="field"><label for="manNama">Nama Lengkap *</label><input id="manNama" class="input" type="text" maxlength="80" placeholder="Contoh: Andi" /></div>' +
+          '<div class="field"><label for="manWa">No. WhatsApp *</label><input id="manWa" class="input" type="tel" inputmode="tel" maxlength="20" placeholder="081234567890" /></div>' +
+          '<div class="field"><label for="manNote">Catatan Gaya Rambut (Opsional)</label><input id="manNote" class="input" type="text" maxlength="120" placeholder="Mis: Taper fade, atas tipis" /></div>' +
+          '<div id="manErr" class="alert alert-crimson hidden"></div>' +
+          '<div class="grid-2">' +
+          '<button class="btn btn-outline" onclick="closeModal()">Batal</button>' +
+          '<button id="manGoBtn" class="btn btn-navy" onclick="submitManualRegister()">Simpan Member</button>' +
+          '</div>'
+      };
+      renderModal();
+    }
+
+    async function submitManualRegister() {
+      const nama = (document.getElementById('manNama')?.value || '').trim();
+      const no_wa = (document.getElementById('manWa')?.value || '').trim();
+      const hair_note = (document.getElementById('manNote')?.value || '').trim();
+      const errEl = document.getElementById('manErr');
+      const btn = document.getElementById('manGoBtn');
+      errEl.classList.add('hidden');
+      btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Menyimpan...';
+
+      const res = await apiPost({
+        action: 'add_member_manual',
+        session_token: STATE.session.token,
+        cabang: STATE.route.cabang,
+        nama, no_wa, hair_note,
+        tx_id: newTxId('MREG')
+      });
+      if (!res.ok) {
+        btn.disabled = false; btn.textContent = 'Simpan Member';
+        errEl.textContent = res.message || 'Gagal menyimpan member.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      closeModal();
+      toast(res.already_exists ? 'Member sudah ada — membuka profil.' : 'Member baru ditambahkan!', 'ok');
+      await loadOutletData();
+      STATE.selectedMemberId = res.member.member_id;
+      STATE.searchQuery = res.member.last4;
+      render();
+    }
+
+    function openMemberCardPreview(memberId) {
+      const m = (STATE.outletData.members || []).find(x => x.member_id === memberId);
+      if (!m) return;
+      const b = STATE.outletData.branch;
+      const target = Number(STATE.outletData.settings.target_stempel) || 10;
+      const cardUrl = buildBranchUrl(b.kode_cabang, { card: m.card_token });
+      STATE.modal = {
+        type: 'card_preview',
+        title: 'Kartu Digital — ' + m.nama,
+        body: '<div style="text-align:center;">' +
+          '<div class="badge b-navy mb-2">' + esc(b.nama_cabang) + ' · ' + esc(m.effective_stamps) + '/' + target + '</div><br>' +
+          '<div class="qr-box">' + makeQrHtml(cardUrl, 210) + '</div>' +
+          '<div class="copy-row mt-3"><input class="input" readonly value="' + esc(cardUrl) + '" />' +
+          '<button class="btn btn-sm btn-navy" onclick="copyText(\'' + esc(cardUrl) + '\', \'Link kartu\')">Salin</button></div>' +
+          '<div class="hint mt-2">Pelanggan dapat memfoto QR ini atau membuka linknya di HP sendiri.</div>' +
+          '</div>'
+      };
+      renderModal();
+    }
+
+    // QR Scanner (native BarcodeDetector Android Chrome, dengan fallback aman)
+    function openQrScannerModal() {
+      const hasBD = ('BarcodeDetector' in window);
+      STATE.modal = {
+        type: 'qr_scan',
+        title: 'Scan QR Kartu Member',
+        body: hasBD
+          ? '<video id="scanVideo" autoplay playsinline muted></video>' +
+            '<div id="scanStatus" class="small muted mt-2" style="text-align:center;">Mengarahkan kamera ke QR kartu pelanggan...</div>' +
+            '<button class="btn btn-outline btn-block mt-3" onclick="closeModal()">Tutup Kamera</button>'
+          : '<div class="alert alert-gold small">Browser/perangkat ini belum mendukung pemindai kamera langsung. Gunakan <strong>Google Chrome terbaru di Android</strong>, atau ketik <strong>4 digit terakhir nomor WA</strong> pelanggan di kotak pencarian.</div>' +
+            '<button class="btn btn-navy btn-block" onclick="closeModal()">Kembali ke Pencarian</button>'
+      };
+      renderModal();
+      if (hasBD) startBarcodeScanner();
+    }
+
+    async function startBarcodeScanner() {
+      const video = document.getElementById('scanVideo');
+      const status = document.getElementById('scanStatus');
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        STATE.scanStream = stream;
+        if (!video) { stopScanner(); return; }
+        video.srcObject = stream;
+        const detector = new BarcodeDetector({ formats: ['qr_code'] });
+        STATE.scanTimer = setInterval(async () => {
+          if (!video || video.readyState < 2) return;
+          try {
+            const codes = await detector.detect(video);
+            if (codes && codes.length) {
+              const raw = String(codes[0].rawValue || '');
+              handleScannedQrValue(raw);
+            }
+          } catch (e) {}
+        }, 320);
+      } catch (err) {
+        if (status) status.innerHTML = '<span style="color:var(--crimson);font-weight:700;">Kamera tidak bisa dibuka (' + esc(err.message || 'izin ditolak') + '). Gunakan pencarian 4 digit WA.</span>';
+      }
+    }
+
+    function stopScanner() {
+      if (STATE.scanTimer) { clearInterval(STATE.scanTimer); STATE.scanTimer = null; }
+      if (STATE.scanStream) { STATE.scanStream.getTracks().forEach(t => t.stop()); STATE.scanStream = null; }
+    }
+
+    function handleScannedQrValue(raw) {
+      let token = raw.trim();
+      try {
+        const u = new URL(raw);
+        if (u.searchParams.get('card')) token = u.searchParams.get('card');
+      } catch (e) {}
+      const found = (STATE.outletData.members || []).find(m => m.card_token === token || m.member_id === token);
+      stopScanner();
+      closeModal();
+      if (found) {
+        STATE.selectedMemberId = found.member_id;
+        STATE.searchQuery = found.last4;
+        toast('Member ditemukan: ' + found.nama, 'ok');
+        render();
+      } else {
+        toast('QR tidak cocok dengan member cabang ' + STATE.route.cabang + '.', 'err');
+      }
+    }
+
+    function renderOutletQrTab(b, st) {
+      const regUrl = buildBranchUrl(b.kode_cabang, { mode: 'daftar' });
+      const target = Number(st.target_stempel) || 10;
+      return '<div class="card" style="text-align:center;">' +
+        '<span class="badge b-gold">QR STANDAR MEJA OUTLET</span>' +
+        '<h2 style="font-size:20px;color:var(--navy);margin-top:8px;">QR Daftar Mandiri — ' + esc(b.nama_cabang) + '</h2>' +
+        '<p class="small muted" style="margin:6px auto 14px;max-width:440px;">Link ini <strong>terkunci khusus halaman daftar pelanggan</strong> cabang ' + esc(b.kode_cabang) + ' (tanpa tombol staf/PIN/cabang lain).</p>' +
+        '<div class="qr-box">' + makeQrHtml(regUrl, 240) + '</div>' +
+        '<div class="copy-row" style="max-width:500px;margin:14px auto 0;">' +
+        '<input class="input" readonly value="' + esc(regUrl) + '" />' +
+        '<button class="btn btn-sm btn-navy" onclick="copyText(\'' + esc(regUrl) + '\', \'Link QR daftar\')">Salin</button>' +
+        '</div>' +
+        '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;">' +
+        '<button class="btn btn-gold btn-lg" onclick="printStandeeA5()">Cetak Standee QR A5</button>' +
+        '<a class="btn btn-outline btn-lg" href="' + esc(regUrl) + '" target="_blank" rel="noopener">Tes Buka Form</a>' +
+        '</div>' +
+        '<div class="alert alert-info small mt-3" style="max-width:500px;margin:14px auto 0;text-align:left;">' +
+        '<strong>Aturan Aktif:</strong> ' + target + 'x Haircut = Gratis 1x Haircut · Bonus Daftar Mandiri: <strong>' + (b.bonus_effective ? 'ON (1/' + target + ')' : 'OFF (0/' + target + ')') + '</strong> · Masa berlaku: <strong>' + (st.masa_berlaku_hari > 0 ? st.masa_berlaku_hari + ' hari' : 'Tidak hangus') + '</strong>.' +
+        '</div></div>';
+    }
+
+    function printStandeeA5() {
+      const b = STATE.outletData.branch;
+      const st = STATE.outletData.settings;
+      const regUrl = buildBranchUrl(b.kode_cabang, { mode: 'daftar' });
+      const target = Number(st.target_stempel) || 10;
+      const root = document.getElementById('standeePrintRoot');
+      root.innerHTML =
+        '<div style="width:100%;">' +
+        '<div style="height:7px;width:100%;background:repeating-linear-gradient(-45deg,#C93B3B 0 12px,#fff 12px 24px,#123456 24px 36px,#fff 36px 48px);border-radius:4px;margin-bottom:16px;"></div>' +
+        '<div style="font-family:Montserrat,sans-serif;font-weight:800;font-size:15px;letter-spacing:.1em;color:#F4B41A;">HAIRCULES EXPRESS BARBERSHOP</div>' +
+        '<div style="font-size:12px;color:#CBD5E1;margin-top:3px;">CABANG ' + esc(b.nama_cabang.toUpperCase()) + '</div>' +
+        '<div style="font-family:Montserrat,sans-serif;font-weight:800;font-size:30px;line-height:1.12;margin:14px 0 6px;color:#FFFFFF;">CUKUR ' + target + 'X<br><span style="color:#F4B41A;">GRATIS 1X!</span></div>' +
+        '<div style="font-size:13px;color:#E2E8F0;margin-bottom:14px;">Scan QR untuk Kartu Member Digital<br><strong>Tanpa Download · Daftar &lt; 10 Detik</strong></div>' +
+        '</div>' +
+        '<div class="standee-card">' +
+        '<div style="display:flex;justify-content:center;">' + makeQrHtml(regUrl, 235) + '</div>' +
+        '<div style="font-family:Montserrat,sans-serif;font-weight:800;font-size:13px;color:#123456;margin-top:10px;">SCAN PAKAI KAMERA HP</div>' +
+        '<div style="font-size:10px;color:#475569;margin-top:6px;line-height:1.4;">' + esc(st.teks_sk_singkat) + '</div>' +
+        '</div>' +
+        '<div style="font-size:11px;color:#CBD5E1;margin-top:10px;">Cepat · Rapi · Profesional</div>';
+      setTimeout(() => window.print(), 220);
+    }
+
+    function renderOutletLogTab(data, b, st) {
+      const target = Number(st.target_stempel) || 10;
+      const members = (data.members || []).filter(m => {
+        if (STATE.memberFilter === 'ready') return !m.is_expired && m.effective_stamps >= target;
+        if (STATE.memberFilter === 'soon') return !m.is_expired && m.is_expiring_soon;
+        if (STATE.memberFilter === 'expired') return m.is_expired;
+        return true;
+      });
+
+      return '<div class="card">' +
+        '<div class="card-title"><span>Daftar Member (' + members.length + ')</span>' +
+        '<button class="btn btn-sm btn-outline" onclick="exportMembersCsv(\'outlet\')">Export CSV Member</button></div>' +
+        '<div class="chips mb-3">' +
+        [['all', 'Semua'], ['ready', 'Siap Klaim'], ['soon', 'Segera Hangus'], ['expired', 'Hangus']].map(([k, lbl]) =>
+          '<button class="chip ' + (STATE.memberFilter === k ? 'active' : '') + '" onclick="STATE.memberFilter=\'' + k + '\';render()">' + lbl + '</button>'
+        ).join('') +
+        '</div>' +
+        '<div class="table-wrap" style="max-height:360px;"><table><thead><tr>' +
+        '<th>Member</th><th>No. WA</th><th class="text-center">Stempel</th><th>Catatan Rambut</th><th>Status / Berlaku</th><th class="text-right">Aksi</th>' +
+        '</tr></thead><tbody>' +
+        (members.length === 0 ? '<tr><td colspan="6" class="text-center muted">Belum ada member.</td></tr>'
+          : members.map(m => '<tr>' +
+            '<td><div class="fw-bold">' + esc(m.nama) + '</div><div class="mono muted">' + esc(m.member_id) + '</div></td>' +
+            '<td class="mono">' + esc(m.no_wa_masked) + '</td>' +
+            '<td class="text-center font-head num">' + m.effective_stamps + '/' + target + '</td>' +
+            '<td class="small">' + esc(m.hair_note || '-') + '</td>' +
+            '<td>' + (m.is_expired ? '<span class="badge b-crimson">Hangus</span>'
+              : m.effective_stamps >= target ? '<span class="badge b-emerald">Siap Klaim</span>'
+              : m.is_expiring_soon ? '<span class="badge b-gold">Sisa ' + m.days_left + ' hr</span>'
+              : (m.expires_at ? '<span class="small muted">s.d. ' + esc(fmtDateId(m.expires_at)) + '</span>' : '<span class="small muted">Baru</span>')) + '</td>' +
+            '<td class="text-right"><button class="btn btn-sm btn-outline" onclick="STATE.outletTab=\'stamp\';STATE.selectedMemberId=\'' + esc(m.member_id) + '\';STATE.searchQuery=\'' + esc(m.last4) + '\';render()">Pilih</button></td>' +
+            '</tr>').join('')) +
+        '</tbody></table></div></div>' +
+
+        '<div class="card">' +
+        '<div class="card-title"><span>Riwayat Transaksi Loyalty Terbaru</span>' +
+        '<button class="btn btn-sm btn-outline" onclick="exportLogsCsv(STATE.outletData.logs, \'Log_' + esc(b.kode_cabang) + '\', false)">Export CSV Log</button></div>' +
+        renderLogsTable(data.logs || [], false) +
+        '</div>';
+    }
+
+    function renderLogsTable(logs, showBranch) {
+      return '<div class="table-wrap" style="max-height:380px;"><table><thead><tr>' +
+        '<th>Waktu (WIB)</th>' + (showBranch ? '<th>Cabang</th>' : '') +
+        '<th>Member</th><th>Aksi</th><th class="text-center">Delta</th><th class="text-center">Saldo</th><th class="text-right">Reward</th><th>Ref CukurPro</th><th>Catatan</th>' +
+        '</tr></thead><tbody>' +
+        (logs.length === 0 ? '<tr><td colspan="' + (showBranch ? 9 : 8) + '" class="text-center muted">Belum ada riwayat.</td></tr>'
+          : logs.map(l => '<tr>' +
+            '<td class="mono" style="white-space:nowrap;">' + esc(l.waktu_wib || l.tanggal) + '</td>' +
+            (showBranch ? '<td><span class="badge b-navy">' + esc(l.cabang || '-') + '</span></td>' : '') +
+            '<td><div class="fw-bold">' + esc(l.nama) + '</div><div class="mono muted">' + esc(l.no_wa_masked) + '</div></td>' +
+            '<td>' + actionBadge(l.action) + '</td>' +
+            '<td class="text-center num fw-bold">' + (Number(l.delta_stamps) > 0 ? '+' : '') + esc(l.delta_stamps) + '</td>' +
+            '<td class="text-center num">' + esc(l.stamps_after) + '</td>' +
+            '<td class="text-right num">' + (Number(l.reward_value) > 0 ? esc(fmtRp(l.reward_value)) : '-') + '</td>' +
+            '<td class="mono small">' + esc(l.ref_pos || '-') + '</td>' +
+            '<td class="small">' + esc(l.note || '-') + '</td>' +
+            '</tr>').join('')) +
+        '</tbody></table></div>';
+    }
+
+    // =========================================================================
+    // VIEW: DASHBOARD OWNER CABANG (?cabang=KODE&mode=owner)
+    // =========================================================================
+    function renderOwner() {
+      const data = STATE.ownerData;
+      if (!data) return renderHeader('Owner ' + STATE.route.cabang, true) + '<div class="container"><div class="card" style="text-align:center;padding:30px;"><span class="spin" style="border-top-color:var(--navy);border-color:#CBD5E1;width:28px;height:28px;"></span><div class="mt-2 muted">Memuat laporan cabang...</div></div></div>';
+
+      const b = data.branch;
+      const sum = data.summary;
+      return renderHeader('Owner — ' + b.nama_cabang + ' (' + b.kode_cabang + ')', true) +
+        '<div class="container">' +
+        '<div class="tabs">' +
+        '<button class="tab-btn ' + (STATE.ownerTab === 'summary' ? 'active' : '') + '" onclick="STATE.ownerTab=\'summary\';render()">Ringkasan &amp; Grafik</button>' +
+        '<button class="tab-btn ' + (STATE.ownerTab === 'closing' ? 'active' : '') + '" onclick="STATE.ownerTab=\'closing\';render()">Member &amp; Closing</button>' +
+        '<button class="tab-btn ' + (STATE.ownerTab === 'audit' ? 'active' : '') + '" onclick="STATE.ownerTab=\'audit\';render()">Audit &amp; Ganti PIN</button>' +
+        '</div>' +
+        (STATE.ownerTab === 'summary' ? renderOwnerSummaryTab(data) : '') +
+        (STATE.ownerTab === 'closing' ? renderOwnerClosingTab(data) : '') +
+        (STATE.ownerTab === 'audit' ? renderOwnerAuditTab(data) : '') +
+        '<div class="footer-note">Data ini terisolasi khusus cabang <strong>' + esc(b.nama_cabang) + '</strong>. Perubahan tarif atau cabang baru dilakukan oleh HO melalui Google Sheets.</div>' +
+        '</div>';
+    }
+
+    function renderOwnerSummaryTab(data) {
+      const s = data.summary;
+      const target = Number(data.settings.target_stempel) || 10;
+      const dist = data.distribution || {};
+      const distItems = [
+        { label: '0 / Hangus', value: dist['0'] || 0, color: '#94A3B8' },
+        { label: '1 – 3 Stempel', value: dist['1-3'] || 0, color: '#4A77A5' },
+        { label: '4 – 6 Stempel', value: dist['4-6'] || 0, color: '#123456' },
+        { label: '7 – ' + (target - 1) + ' Stempel', value: dist['7-9'] || 0, color: '#F4B41A' },
+        { label: target + '+ Siap Klaim', value: dist['10+'] || 0, color: '#0E8F64' }
+      ];
+      return '<div class="grid-4 mb-3">' +
+        '<div class="kpi"><div class="kpi-label">Total Member</div><div class="kpi-val">' + fmtNum(s.total_member) + '</div><div class="kpi-sub">Aktif: ' + fmtNum(s.member_aktif) + '</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Stempel Bln Ini</div><div class="kpi-val">' + fmtNum(s.stempel_bulan_ini) + '</div><div class="kpi-sub">Hari ini: ' + fmtNum(s.stempel_hari_ini) + '</div></div>' +
+        '<div class="kpi gold"><div class="kpi-label">Siap Klaim</div><div class="kpi-val">' + fmtNum(s.siap_klaim_qty) + '</div><div class="kpi-sub">Kewajiban ' + esc(fmtRp(s.kewajiban_reward_rp)) + '</div></div>' +
+        '<div class="kpi emerald"><div class="kpi-label">Klaim Bln Ini</div><div class="kpi-val">' + fmtNum(s.klaim_bulan_ini) + '</div><div class="kpi-sub">Nilai ' + esc(fmtRp(s.nilai_klaim_bulan_rp)) + '</div></div>' +
+        '</div>' +
+        '<div class="grid-4 mb-3">' +
+        '<div class="kpi"><div class="kpi-label">Tarif Reward</div><div class="kpi-val" style="font-size:18px;">' + esc(fmtRp(s.tarif_reward)) + '</div><div class="kpi-sub">1x Haircut reguler</div></div>' +
+        '<div class="kpi gold"><div class="kpi-label">Segera Hangus</div><div class="kpi-val">' + fmtNum(s.segera_hangus_30hr) + '</div><div class="kpi-sub">≤ 30 hari menuju 6 bln</div></div>' +
+        '<div class="kpi crimson"><div class="kpi-label">Member Hangus</div><div class="kpi-val">' + fmtNum(s.member_hangus) + '</div><div class="kpi-sub">&gt; 180 hari tidak hadir</div></div>' +
+        '<div class="kpi crimson"><div class="kpi-label">Koreksi Bln Ini</div><div class="kpi-val">' + fmtNum(s.koreksi_bulan_ini) + '</div><div class="kpi-sub">Cek tab Audit</div></div>' +
+        '</div>' +
+        '<div class="grid-2 grid-2-sm1">' +
+        '<div class="card"><div class="card-title">Tren 14 Hari Terakhir</div><div class="chart-box">' + renderTrendChartSvg(data.trend_14d) + '</div>' +
+        '<div class="chart-legend"><span><span class="legend-dot" style="background:#123456;"></span>Stempel (+)</span><span><span class="legend-dot" style="background:#0E8F64;"></span>Klaim Gratis</span></div></div>' +
+        '<div class="card"><div class="card-title">Distribusi Progres Member</div>' + renderHorizBars(distItems, '#123456') + '</div>' +
+        '</div>';
+    }
+
+    function renderOwnerClosingTab(data) {
+      const target = Number(data.settings.target_stempel) || 10;
+      const closing = data.closing_daily || [];
+      const q = STATE.ownerMemberSearch.trim().toLowerCase();
+      const members = (data.members || []).filter(m => {
+        if (STATE.ownerMemberFilter === 'ready' && (m.is_expired || m.effective_stamps < target)) return false;
+        if (STATE.ownerMemberFilter === 'soon' && (m.is_expired || !m.is_expiring_soon)) return false;
+        if (STATE.ownerMemberFilter === 'expired' && !m.is_expired) return false;
+        if (q && !(m.nama.toLowerCase().includes(q) || m.no_wa.includes(q.replace(/\D/g,'')) || m.member_id.toLowerCase().includes(q))) return false;
+        return true;
+      });
+      return '<div class="card">' +
+        '<div class="card-title"><span>Rekonsiliasi Harian (Audit vs CukurPro)</span></div>' +
+        '<div class="alert alert-info small">Bandingkan kolom <strong>Stempel (+)</strong> dengan total transaksi <strong>Haircut PAID</strong> di ekspor CukurPro tanggal tersebut.</div>' +
+        '<div class="table-wrap" style="max-height:300px;"><table><thead><tr>' +
+        '<th>Tanggal</th><th class="text-center">Stempel (+)</th><th class="text-center">Daftar Baru</th><th class="text-center">Klaim Gratis</th><th class="text-right">Nilai Reward</th><th class="text-center">Koreksi</th><th class="text-center">Hangus</th>' +
+        '</tr></thead><tbody>' +
+        (closing.length === 0 ? '<tr><td colspan="7" class="text-center muted">Belum ada aktivitas.</td></tr>'
+          : closing.map(r => '<tr><td class="mono fw-bold">' + esc(r.tanggal) + '</td><td class="text-center num">' + r.stempel + '</td><td class="text-center num">' + r.daftar_baru + '</td><td class="text-center num">' + r.klaim_qty + '</td><td class="text-right num">' + esc(fmtRp(r.nilai_klaim_rp)) + '</td><td class="text-center num">' + (r.koreksi ? '<span class="badge b-crimson">' + r.koreksi + '</span>' : '0') + '</td><td class="text-center num">' + r.hangus + '</td></tr>').join('')) +
+        '</tbody></table></div></div>' +
+
+        '<div class="card">' +
+        '<div class="card-title"><span>Database Member Cabang (' + members.length + ')</span>' +
+        '<button class="btn btn-sm btn-outline" onclick="exportMembersCsv(\'owner\')">Export CSV Member</button></div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
+        '<input id="ownerMemSearch" class="input" style="max-width:260px;" placeholder="Cari nama / nomor WA..." value="' + esc(STATE.ownerMemberSearch) + '" oninput="onOwnerMemberSearch(this.value)" />' +
+        '<div class="chips">' +
+        [['all', 'Semua'], ['ready', 'Siap Klaim'], ['soon', 'Segera Hangus'], ['expired', 'Hangus']].map(([k, l]) =>
+          '<button class="chip ' + (STATE.ownerMemberFilter === k ? 'active' : '') + '" onclick="STATE.ownerMemberFilter=\'' + k + '\';render()">' + l + '</button>'
+        ).join('') +
+        '</div></div>' +
+        '<div class="table-wrap" style="max-height:380px;"><table><thead><tr>' +
+        '<th>Nama / ID</th><th>No. WA</th><th class="text-center">Stempel</th><th class="text-center">Kunjungan</th><th class="text-center">Klaim</th><th>Terakhir</th><th>Berlaku s.d.</th>' +
+        '</tr></thead><tbody>' +
+        (members.length === 0 ? '<tr><td colspan="7" class="text-center muted">Tidak ada data.</td></tr>'
+          : members.map(m => '<tr><td><div class="fw-bold">' + esc(m.nama) + '</div><div class="mono muted">' + esc(m.member_id) + '</div></td>' +
+            '<td class="mono">' + esc(m.no_wa_masked) + '</td>' +
+            '<td class="text-center font-head num">' + m.effective_stamps + '/' + target + '</td>' +
+            '<td class="text-center num">' + m.total_visits + '</td>' +
+            '<td class="text-center num">' + m.total_redeems + '</td>' +
+            '<td class="small">' + esc(fmtDateId(m.last_visit_at || m.registered_at)) + '</td>' +
+            '<td>' + (m.is_expired ? '<span class="badge b-crimson">Hangus</span>' : (m.expires_at ? '<span class="small">' + esc(fmtDateId(m.expires_at)) + '</span>' : '-')) + '</td></tr>').join('')) +
+        '</tbody></table></div></div>';
+    }
+
+    function renderOwnerAuditTab(data) {
+      const b = data.branch;
+      return '<div class="card">' +
+        '<div class="card-title">Ganti PIN Outlet Cabang ' + esc(b.kode_cabang) + '</div>' +
+        '<p class="small muted">Gunakan segera saat ada pergantian staf di outlet. Semua sesi tablet outlet yang sedang login akan otomatis keluar.</p>' +
+        '<form onsubmit="submitUpdateBranchPin(event)" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">' +
+        '<div class="field" style="flex:1 1 200px;margin:0;"><label for="newPinOutlet">PIN Outlet Baru (4–8 digit angka)</label>' +
+        '<input id="newPinOutlet" class="input" type="password" inputmode="numeric" pattern="[0-9]{4,8}" placeholder="Contoh: 482910" required /></div>' +
+        '<button id="btnChgPin" type="submit" class="btn btn-navy">Ganti PIN Outlet</button>' +
+        '</form></div>' +
+
+        '<div class="card">' +
+        '<div class="card-title"><span>Log Transaksi Cabang</span>' +
+        '<button class="btn btn-sm btn-outline" onclick="exportLogsCsv(STATE.ownerData.logs, \'Log_' + esc(b.kode_cabang) + '\', false)">Export CSV Log</button></div>' +
+        renderLogsTable(data.logs || [], false) +
+        '</div>' +
+
+        '<div class="card">' +
+        '<div class="card-title">Audit Keamanan Cabang ' + esc(b.kode_cabang) + '</div>' +
+        renderAuditTable(data.audit_logs || []) +
+        '</div>';
+    }
+
+    async function submitUpdateBranchPin(ev) {
+      ev.preventDefault();
+      const newPin = document.getElementById('newPinOutlet').value.trim();
+      const btn = document.getElementById('btnChgPin');
+      btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Menyimpan...';
+      const res = await apiPost({
+        action: 'update_branch_pin',
+        session_token: STATE.session.token,
+        cabang: STATE.route.cabang,
+        new_pin_outlet: newPin
+      });
+      btn.disabled = false; btn.textContent = 'Ganti PIN Outlet';
+      if (!res.ok) { toast(res.message || 'Gagal mengganti PIN.', 'err'); return; }
+      document.getElementById('newPinOutlet').value = '';
+      toast(res.message, 'ok');
+      await loadOwnerData();
+    }
+
+    function renderAuditTable(audit) {
+      return '<div class="table-wrap" style="max-height:300px;"><table><thead><tr>' +
+        '<th>Waktu (WIB)</th><th>Cabang</th><th>Peran</th><th>Event</th><th>Detail</th>' +
+        '</tr></thead><tbody>' +
+        (audit.length === 0 ? '<tr><td colspan="5" class="text-center muted">Belum ada log audit.</td></tr>'
+          : audit.map(a => '<tr><td class="mono" style="white-space:nowrap;">' + esc(a.waktu_wib) + '</td>' +
+            '<td><span class="badge b-navy">' + esc(a.cabang) + '</span></td>' +
+            '<td class="small fw-bold">' + esc(a.actor_role) + '</td>' +
+            '<td><span class="badge ' + (String(a.event).includes('CORRECTION') || String(a.event).includes('PIN') ? 'b-crimson' : 'b-slate') + '">' + esc(a.event) + '</span></td>' +
+            '<td class="small">' + esc(a.detail) + '</td></tr>').join('')) +
+        '</tbody></table></div>';
+    }
+
+    // =========================================================================
+    // VIEW: DASHBOARD HO (?mode=ho) — SEMUA CABANG & KONTROL DINAMIS
+    // =========================================================================
+    function renderHo() {
+      const data = STATE.hoData;
+      if (!data) return renderHeader('Dashboard HO', true) + '<div class="container"><div class="card" style="text-align:center;padding:30px;"><span class="spin" style="border-top-color:var(--navy);border-color:#CBD5E1;width:28px;height:28px;"></span><div class="mt-2 muted">Memuat rekap gabungan semua cabang...</div></div></div>';
+
+      return renderHeader('Dashboard HO — Rekap Gabungan (' + data.branches_summary.length + ' Cabang)', true) +
+        '<div class="container">' +
+        '<div class="tabs">' +
+        '<button class="tab-btn ' + (STATE.hoTab === 'rekap' ? 'active' : '') + '" onclick="STATE.hoTab=\'rekap\';render()">Rekap Cabang</button>' +
+        '<button class="tab-btn ' + (STATE.hoTab === 'log' ? 'active' : '') + '" onclick="STATE.hoTab=\'log\';render()">Log &amp; Audit</button>' +
+        '<button class="tab-btn ' + (STATE.hoTab === 'links' ? 'active' : '') + '" onclick="STATE.hoTab=\'links\';render()">Link Distribusi</button>' +
+        '<button class="tab-btn ' + (STATE.hoTab === 'settings' ? 'active' : '') + '" onclick="STATE.hoTab=\'settings\';render()">Pengaturan &amp; Cabang</button>' +
+        '</div>' +
+        (STATE.hoTab === 'rekap' ? renderHoRekapTab(data) : '') +
+        (STATE.hoTab === 'log' ? renderHoLogTab(data) : '') +
+        (STATE.hoTab === 'links' ? renderHoLinksTab(data) : '') +
+        (STATE.hoTab === 'settings' ? renderHoSettingsTab(data) : '') +
+        '<div class="footer-note">Head Office Panel · Tab <strong>Rekap_HO</strong> di Google Sheets diperbarui otomatis setiap transaksi.</div>' +
+        '</div>';
+    }
+
+    function renderHoRekapTab(data) {
+      const t = data.totals;
+      const sum = data.branches_summary || [];
+      const metric = STATE.hoChartMetric;
+      const metricMeta = {
+        stempel_bulan_ini: ['Stempel Bulan Ini', '#123456', v => fmtNum(v)],
+        total_member: ['Total Member', '#1D4A78', v => fmtNum(v)],
+        klaim_bulan_ini: ['Klaim Gratis Bln Ini', '#0E8F64', v => fmtNum(v)],
+        kewajiban_reward_rp: ['Kewajiban Reward (Rp)', '#C93B3B', v => fmtRp(v)]
+      }[metric];
+      const barItems = sum.slice().sort((a, b) => (Number(b[metric]) || 0) - (Number(a[metric]) || 0))
+        .map(b => ({ label: b.nama_cabang + ' (' + b.kode_cabang + ')', value: Number(b[metric]) || 0 }));
+
+      return '<div class="grid-4 mb-3">' +
+        '<div class="kpi"><div class="kpi-label">Total Member</div><div class="kpi-val">' + fmtNum(t.total_member) + '</div><div class="kpi-sub">Aktif: ' + fmtNum(t.member_aktif) + '</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Stempel Bln Ini</div><div class="kpi-val">' + fmtNum(t.stempel_bulan_ini) + '</div><div class="kpi-sub">Hari ini: ' + fmtNum(t.stempel_hari_ini) + '</div></div>' +
+        '<div class="kpi gold"><div class="kpi-label">Kewajiban Reward</div><div class="kpi-val" style="font-size:18px;">' + esc(fmtRp(t.kewajiban_reward_rp)) + '</div><div class="kpi-sub">' + fmtNum(t.siap_klaim_qty) + ' klaim siap tukar</div></div>' +
+        '<div class="kpi emerald"><div class="kpi-label">Klaim Bln Ini</div><div class="kpi-val">' + fmtNum(t.klaim_bulan_ini) + '</div><div class="kpi-sub">Nilai ' + esc(fmtRp(t.nilai_klaim_bulan_rp)) + '</div></div>' +
+        '</div>' +
+
+        '<div class="card">' +
+        '<div class="card-title"><span>Perbandingan Antar Cabang — ' + esc(metricMeta[0]) + '</span>' +
+        '<div class="chips">' +
+        [['stempel_bulan_ini', 'Stempel'], ['total_member', 'Member'], ['klaim_bulan_ini', 'Klaim'], ['kewajiban_reward_rp', 'Kewajiban Rp']].map(([k, l]) =>
+          '<button class="chip ' + (metric === k ? 'active' : '') + '" onclick="STATE.hoChartMetric=\'' + k + '\';render()">' + l + '</button>'
+        ).join('') +
+        '</div></div>' +
+        renderHorizBars(barItems, metricMeta[1], metricMeta[2]) +
+        '</div>' +
+
+        '<div class="card">' +
+        '<div class="card-title"><span>Tabel Rekap Semua Cabang</span>' +
+        '<div class="flex"><button class="btn btn-sm btn-outline" onclick="triggerRefreshRekapHo()">Sync Rekap_HO</button><button class="btn btn-sm btn-outline" onclick="exportHoSummaryCsv()">Export CSV Rekap</button></div></div>' +
+        '<div class="table-wrap"><table><thead><tr>' +
+        '<th>Cabang</th><th>Status</th><th class="text-right">Tarif</th><th class="text-center">Member</th><th class="text-center">Stempel Hr/Bln</th>' +
+        '<th class="text-center">Siap Klaim</th><th class="text-right">Kewajiban Rp</th><th class="text-center">Klaim Bln</th><th class="text-right">Nilai Klaim</th>' +
+        '<th class="text-center">Koreksi</th><th class="text-center">Bonus</th><th class="text-right">Detail</th>' +
+        '</tr></thead><tbody>' +
+        sum.map(b => '<tr>' +
+          '<td><div class="fw-bold">' + esc(b.nama_cabang) + '</div><div class="mono muted">' + esc(b.kode_cabang) + '</div></td>' +
+          '<td><span class="badge ' + (b.status === 'AKTIF' ? 'b-emerald' : 'b-slate') + '">' + esc(b.status) + '</span></td>' +
+          '<td class="text-right num">' + esc(fmtRp(b.tarif_reward)) + '</td>' +
+          '<td class="text-center num"><strong>' + b.total_member + '</strong><div class="small muted">' + b.member_aktif + ' aktif</div></td>' +
+          '<td class="text-center num">' + b.stempel_hari_ini + ' / <strong>' + b.stempel_bulan_ini + '</strong></td>' +
+          '<td class="text-center num">' + b.siap_klaim_qty + '</td>' +
+          '<td class="text-right num">' + esc(fmtRp(b.kewajiban_reward_rp)) + '</td>' +
+          '<td class="text-center num">' + b.klaim_bulan_ini + '</td>' +
+          '<td class="text-right num">' + esc(fmtRp(b.nilai_klaim_bulan_rp)) + '</td>' +
+          '<td class="text-center num">' + (b.koreksi_bulan_ini ? '<span class="badge b-crimson">' + b.koreksi_bulan_ini + '</span>' : '0') + '</td>' +
+          '<td class="text-center"><span class="badge ' + (b.bonus_daftar_efektif === 'ON' ? 'b-emerald' : 'b-slate') + '">' + esc(b.bonus_daftar_efektif) + '</span></td>' +
+          '<td class="text-right"><button class="btn btn-sm btn-outline" onclick="openHoBranchDetail(\'' + esc(b.kode_cabang) + '\')">Lihat</button></td>' +
+          '</tr>').join('') +
+        '</tbody></table></div></div>';
+    }
+
+    async function openHoBranchDetail(code) {
+      STATE.modal = {
+        type: 'ho_branch', wide: true,
+        title: 'Detail Cabang ' + code,
+        body: '<div style="text-align:center;padding:24px;"><span class="spin" style="border-top-color:var(--navy);border-color:#CBD5E1;width:24px;height:24px;"></span></div>'
+      };
+      renderModal();
+      const res = await apiPost({ action: 'ho_branch_detail', session_token: STATE.session.token, cabang: code });
+      if (!res.ok) {
+        STATE.modal.body = '<div class="alert alert-crimson">' + esc(res.message || 'Gagal memuat detail cabang.') + '</div>';
+        renderModal(); return;
+      }
+      STATE.modal.title = 'Detail Cabang — ' + res.branch.nama_cabang + ' (' + res.branch.kode_cabang + ')';
+      STATE.modal.body =
+        '<div class="grid-4 mb-3">' +
+        '<div class="kpi"><div class="kpi-label">Member</div><div class="kpi-val">' + res.summary.total_member + '</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Stempel Bln</div><div class="kpi-val">' + res.summary.stempel_bulan_ini + '</div></div>' +
+        '<div class="kpi gold"><div class="kpi-label">Siap Klaim</div><div class="kpi-val">' + res.summary.siap_klaim_qty + '</div></div>' +
+        '<div class="kpi emerald"><div class="kpi-label">Klaim Bln</div><div class="kpi-val">' + res.summary.klaim_bulan_ini + '</div></div>' +
+        '</div>' +
+        '<div class="card-title">Tren 14 Hari</div><div class="chart-box mb-3">' + renderTrendChartSvg(res.trend_14d) + '</div>' +
+        '<div class="card-title">20 Log Terakhir</div>' + renderLogsTable((res.logs || []).slice(0, 20), false);
+      renderModal();
+    }
+
+    function renderHoLogTab(data) {
+      const branches = data.branches_config || [];
+      const logs = (data.recent_logs || []).filter(l => {
+        if (STATE.hoLogBranch !== 'ALL' && l.cabang !== STATE.hoLogBranch) return false;
+        if (STATE.hoLogAction !== 'ALL' && l.action !== STATE.hoLogAction) return false;
+        return true;
+      });
+      return '<div class="card">' +
+        '<div class="card-title"><span>Log Gabungan Semua Cabang (' + logs.length + ')</span>' +
+        '<button class="btn btn-sm btn-outline" onclick="exportHoFilteredLogs()">Export CSV Log</button></div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
+        '<select class="input" style="max-width:200px;" onchange="STATE.hoLogBranch=this.value;render()">' +
+        '<option value="ALL"' + (STATE.hoLogBranch === 'ALL' ? ' selected' : '') + '>Semua Cabang</option>' +
+        branches.map(b => '<option value="' + esc(b.kode_cabang) + '"' + (STATE.hoLogBranch === b.kode_cabang ? ' selected' : '') + '>' + esc(b.nama_cabang) + ' (' + esc(b.kode_cabang) + ')</option>').join('') +
+        '</select>' +
+        '<select class="input" style="max-width:200px;" onchange="STATE.hoLogAction=this.value;render()">' +
+        [['ALL', 'Semua Aksi'], ['ADD_STAMP', '+Stempel'], ['REDEEM', 'Klaim Gratis'], ['CORRECTION', 'Koreksi'], ['EXPIRE', 'Hangus'], ['REGISTER', 'Daftar Baru'], ['REGISTER_BONUS', 'Daftar +1']].map(([k, l]) =>
+          '<option value="' + k + '"' + (STATE.hoLogAction === k ? ' selected' : '') + '>' + l + '</option>'
+        ).join('') +
+        '</select></div>' +
+        renderLogsTable(logs, true) +
+        '</div>' +
+
+        '<div class="card"><div class="card-title">Audit Log Sistem (Semua Cabang)</div>' +
+        renderAuditTable(data.audit_logs || []) + '</div>';
+    }
+
+    function copyWaDraft(code) {
+      const txt = (STATE.waDrafts && STATE.waDrafts[code]) || '';
+      if (!txt) { toast('Draf WA tidak ditemukan.', 'err'); return; }
+      copyText(txt, 'Draf WA ' + code);
+    }
+
+    function renderHoLinksTab(data) {
+      const branches = data.branches_config || [];
+      STATE.waDrafts = {};
+      return '<div class="alert alert-info small">Bagikan link <strong>terpisah per pemilik cabang</strong>. Jangan pernah membagikan PIN HO maupun link Master Google Sheets ke cabang.</div>' +
+        branches.map(b => {
+          const uOut = buildBranchUrl(b.kode_cabang);
+          const uReg = buildBranchUrl(b.kode_cabang, { mode: 'daftar' });
+          const uOwn = buildBranchUrl(b.kode_cabang, { mode: 'owner' });
+          const waDraft = '*PELUNCURAN LOYALTY DIGITAL — HAIRCULES EXPRESS ' + b.nama_cabang.toUpperCase() + '*\n\n' +
+            'Halo rekan-rekan & owner cabang ' + b.nama_cabang + ', mulai hari ini aktif program *10x Cukur Gratis 1x Haircut* (tanpa download aplikasi):\n\n' +
+            '• *Tablet Outlet (' + b.kode_cabang + '):*\n' + uOut + '\n\n' +
+            '• *QR Daftar Mandiri Pelanggan:*\n' + uReg + '\n\n' +
+            '• *Dashboard Owner Cabang:*\n' + uOwn + '\n\n' +
+            '_PIN Outlet & PIN Owner dikirim terpisah secara japri._\n\n' +
+            '*Aturan Penting:*\n' +
+            '1. Berlaku khusus cabang ' + b.nama_cabang + ' saja (tidak digabung antar cabang).\n' +
+            '2. Stempel khusus layanan *Haircut* yang sudah lunas di CukurPro (*Beard Shaving* saja tidak dapat stempel).\n' +
+            '3. Stempel hangus bila tidak ada kunjungan selama 6 bulan (180 hari).\n' +
+            '4. Saat klaim gratis 1x, catat di CukurPro sebagai diskon 100% / LOYALTY FREE.';
+          STATE.waDrafts[b.kode_cabang] = waDraft;
+          return '<div class="card">' +
+            '<div class="flex-between mb-2"><div><span class="badge b-navy">' + esc(b.kode_cabang) + '</span> <strong>' + esc(b.nama_cabang) + '</strong></div>' +
+            '<button class="btn btn-sm btn-emerald" onclick="copyWaDraft(\'' + esc(b.kode_cabang) + '\')">Salin Pesan WA Cabang</button></div>' +
+            '<div class="small muted fw-bold mt-2">Link Tablet Outlet</div>' +
+            '<div class="copy-row"><input class="input" readonly value="' + esc(uOut) + '" /><button class="btn btn-sm btn-outline" onclick="copyText(\'' + esc(uOut) + '\', \'Link outlet\')">Salin</button></div>' +
+            '<div class="small muted fw-bold mt-2">Link QR Daftar Mandiri (Terkunci Pelanggan)</div>' +
+            '<div class="copy-row"><input class="input" readonly value="' + esc(uReg) + '" /><button class="btn btn-sm btn-outline" onclick="copyText(\'' + esc(uReg) + '\', \'Link daftar\')">Salin</button></div>' +
+            '<div class="small muted fw-bold mt-2">Link Dashboard Owner Cabang</div>' +
+            '<div class="copy-row"><input class="input" readonly value="' + esc(uOwn) + '" /><button class="btn btn-sm btn-outline" onclick="copyText(\'' + esc(uOwn) + '\', \'Link owner\')">Salin</button></div>' +
+            '</div>';
+        }).join('');
+    }
+
+    function renderHoSettingsTab(data) {
+      const s = data.settings;
+      const branches = data.branches_config || [];
+      return '<div class="card">' +
+        '<div class="card-title">Pengaturan Global (Langsung Sinkron ke Google Sheets)</div>' +
+        '<form onsubmit="submitHoSettings(event)">' +
+        '<div class="grid-3">' +
+        '<div class="field"><label for="setTarget">Target Stempel</label><input id="setTarget" class="input" type="number" min="2" max="50" value="' + esc(s.target_stempel) + '" required /></div>' +
+        '<div class="field"><label for="setMasa">Masa Berlaku (Hari)</label><input id="setMasa" class="input" type="number" min="0" max="3650" value="' + esc(s.masa_berlaku_hari) + '" required /><div class="hint">180 = 6 bln, 0 = tidak hangus</div></div>' +
+        '<div class="field"><label for="setBonus">Bonus Daftar Global</label><select id="setBonus" class="input"><option value="OFF"' + (s.bonus_daftar_global !== 'ON' ? ' selected' : '') + '>OFF (Mulai 0/10)</option><option value="ON"' + (s.bonus_daftar_global === 'ON' ? ' selected' : '') + '>ON (Mulai 1/10)</option></select></div>' +
+        '</div>' +
+        '<div class="field"><label for="setSk">Teks Syarat &amp; Ketentuan Singkat (Kartu &amp; QR Standee)</label><textarea id="setSk" class="input" maxlength="600">' + esc(s.teks_sk_singkat) + '</textarea></div>' +
+        '<div class="field"><label for="setWaTpl">Template Pesan WA Outlet</label><textarea id="setWaTpl" class="input" maxlength="600">' + esc(s.template_pesan_wa) + '</textarea>' +
+        '<div class="hint">Placeholder: {nama} {cabang} {stempel} {target} {sisa_info} {expiry_info} {link_kartu}</div></div>' +
+        '<div class="field" style="max-width:280px;"><label for="setPinHo">PIN HO Baru (Kosongkan jika tidak diganti)</label><input id="setPinHo" class="input" type="password" inputmode="numeric" pattern="[0-9]{4,10}" placeholder="4–10 digit angka" /></div>' +
+        '<button id="btnSaveSet" type="submit" class="btn btn-navy">Simpan Pengaturan Global</button>' +
+        '</form></div>' +
+
+        '<div class="card">' +
+        '<div class="card-title"><span>Kelola Cabang (Ekspansi Cabang ke-7+ Tanpa Update HTML!)</span>' +
+        '<button class="btn btn-sm btn-gold" onclick="openBranchEditorModal(null)">+ Tambah Cabang Baru</button></div>' +
+        '<div class="table-wrap"><table><thead><tr>' +
+        '<th>Kode</th><th>Nama Cabang</th><th>Status</th><th class="text-right">Tarif Reward</th><th class="text-center">Bonus Override</th><th>Catatan</th><th class="text-right">Aksi</th>' +
+        '</tr></thead><tbody>' +
+        branches.map(b => '<tr>' +
+          '<td class="mono fw-bold">' + esc(b.kode_cabang) + '</td>' +
+          '<td class="fw-bold">' + esc(b.nama_cabang) + '</td>' +
+          '<td><span class="badge ' + (b.status === 'AKTIF' ? 'b-emerald' : 'b-slate') + '">' + esc(b.status) + '</span></td>' +
+          '<td class="text-right num">' + esc(fmtRp(b.tarif_reward_haircut)) + '</td>' +
+          '<td class="text-center">' + esc(b.bonus_daftar_override || 'GLOBAL') + '</td>' +
+          '<td class="small muted">' + esc(b.catatan || '-') + '</td>' +
+          '<td class="text-right"><button class="btn btn-sm btn-outline" onclick="openBranchEditorModal(\'' + esc(b.kode_cabang) + '\')">Edit</button></td>' +
+          '</tr>').join('') +
+        '</tbody></table></div></div>';
+    }
+
+    async function submitHoSettings(ev) {
+      ev.preventDefault();
+      const btn = document.getElementById('btnSaveSet');
+      btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Menyimpan...';
+      const settings = {
+        target_stempel: document.getElementById('setTarget').value,
+        masa_berlaku_hari: document.getElementById('setMasa').value,
+        bonus_daftar_global: document.getElementById('setBonus').value,
+        teks_sk_singkat: document.getElementById('setSk').value,
+        template_pesan_wa: document.getElementById('setWaTpl').value,
+        new_pin_ho: document.getElementById('setPinHo').value.trim()
+      };
+      const res = await apiPost({ action: 'ho_save_settings', session_token: STATE.session.token, settings });
+      btn.disabled = false; btn.textContent = 'Simpan Pengaturan Global';
+      if (!res.ok) { toast(res.message || 'Gagal menyimpan pengaturan.', 'err'); return; }
+      toast(res.message, 'ok');
+      if (res.pin_changed) { doLogout(); return; }
+      await loadHoData();
+    }
+
+    function openBranchEditorModal(code) {
+      const existing = code ? (STATE.hoData.branches_config || []).find(x => x.kode_cabang === code) : null;
+      const b = existing || { kode_cabang: '', nama_cabang: '', status: 'AKTIF', tarif_reward_haircut: 35000, no_wa_cabang: '', bonus_daftar_override: '', catatan: '' };
+      STATE.modal = {
+        type: 'branch_edit',
+        title: existing ? ('Edit Cabang ' + b.kode_cabang) : 'Tambah Cabang Baru',
+        body: '<form onsubmit="submitSaveBranch(event, ' + Boolean(existing) + ')">' +
+          '<div class="grid-2">' +
+          '<div class="field"><label for="brCode">Kode Cabang *</label><input id="brCode" class="input" type="text" maxlength="8" ' + (existing ? 'readonly style="background:#F1F5F9;"' : '') + ' value="' + esc(b.kode_cabang) + '" placeholder="Mis: RRT2" required /></div>' +
+          '<div class="field"><label for="brStatus">Status</label><select id="brStatus" class="input"><option value="AKTIF"' + (b.status === 'AKTIF' ? ' selected' : '') + '>AKTIF</option><option value="NONAKTIF"' + (b.status === 'NONAKTIF' ? ' selected' : '') + '>NONAKTIF</option></select></div>' +
+          '</div>' +
+          '<div class="field"><label for="brNama">Nama Cabang *</label><input id="brNama" class="input" type="text" maxlength="60" value="' + esc(b.nama_cabang) + '" placeholder="Mis: Rorotan 2" required /></div>' +
+          '<div class="grid-2">' +
+          '<div class="field"><label for="brTarif">Tarif Reward Haircut (Rp)</label><input id="brTarif" class="input" type="number" min="0" max="500000" value="' + esc(b.tarif_reward_haircut) + '" required /></div>' +
+          '<div class="field"><label for="brBonus">Bonus Daftar</label><select id="brBonus" class="input"><option value=""' + (!b.bonus_daftar_override ? ' selected' : '') + '>Ikut Global</option><option value="ON"' + (b.bonus_daftar_override === 'ON' ? ' selected' : '') + '>ON (1/10)</option><option value="OFF"' + (b.bonus_daftar_override === 'OFF' ? ' selected' : '') + '>OFF (0/10)</option></select></div>' +
+          '</div>' +
+          '<div class="field"><label for="brWa">No. WA Cabang (Opsional)</label><input id="brWa" class="input" type="text" maxlength="25" value="' + esc(b.no_wa_cabang) + '" /></div>' +
+          '<div class="grid-2">' +
+          '<div class="field"><label for="brPinOut">' + (existing ? 'Ganti PIN Outlet' : 'PIN Outlet (kosong=acak)') + '</label><input id="brPinOut" class="input" type="password" inputmode="numeric" pattern="[0-9]{4,8}" placeholder="4–8 digit" /></div>' +
+          '<div class="field"><label for="brPinOwn">' + (existing ? 'Ganti PIN Owner' : 'PIN Owner (kosong=acak)') + '</label><input id="brPinOwn" class="input" type="password" inputmode="numeric" pattern="[0-9]{4,8}" placeholder="4–8 digit" /></div>' +
+          '</div>' +
+          '<div class="field"><label for="brNote">Catatan</label><input id="brNote" class="input" type="text" maxlength="120" value="' + esc(b.catatan) + '" /></div>' +
+          '<div id="brErr" class="alert alert-crimson hidden"></div>' +
+          '<div class="grid-2"><button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button><button id="brSaveBtn" type="submit" class="btn btn-navy">Simpan Cabang</button></div>' +
+          '</form>'
+      };
+      renderModal();
+    }
+
+    async function submitSaveBranch(ev, isEdit) {
+      ev.preventDefault();
+      const btn = document.getElementById('brSaveBtn');
+      const errEl = document.getElementById('brErr');
+      errEl.classList.add('hidden');
+      btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Menyimpan...';
+      const branch = {
+        kode_cabang: document.getElementById('brCode').value.trim().toUpperCase(),
+        nama_cabang: document.getElementById('brNama').value.trim(),
+        status: document.getElementById('brStatus').value,
+        tarif_reward_haircut: document.getElementById('brTarif').value,
+        bonus_daftar_override: document.getElementById('brBonus').value,
+        no_wa_cabang: document.getElementById('brWa').value.trim(),
+        new_pin_outlet: document.getElementById('brPinOut').value.trim(),
+        new_pin_owner: document.getElementById('brPinOwn').value.trim(),
+        catatan: document.getElementById('brNote').value.trim()
+      };
+      const res = await apiPost({ action: 'ho_save_branch', session_token: STATE.session.token, branch });
+      if (!res.ok) {
+        btn.disabled = false; btn.textContent = 'Simpan Cabang';
+        errEl.textContent = res.message || 'Gagal menyimpan cabang.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (res.is_new && res.generated_pins) {
+        STATE.modal = {
+          type: 'new_branch_pins',
+          title: 'Cabang Baru Berhasil Dibuat!',
+          body: '<div class="alert alert-emerald small">' + esc(res.message) + '</div>' +
+            '<div class="alert alert-gold small"><strong>Catat PIN awal cabang ' + esc(branch.kode_cabang) + ':</strong><br>' +
+            '• PIN Outlet: <strong class="mono">' + esc(res.generated_pins.pin_outlet) + '</strong><br>' +
+            '• PIN Owner: <strong class="mono">' + esc(res.generated_pins.pin_owner) + '</strong></div>' +
+            '<button class="btn btn-navy btn-block" onclick="closeModal()">Selesai</button>'
+        };
+        renderModal();
+      } else {
+        closeModal();
+        toast(res.message, 'ok');
+      }
+      await loadHoData();
+    }
+
+    // =========================================================================
+    // CSV EXPORTS (TANPA KOLOM KAPSTER)
+    // =========================================================================
+    function exportMembersCsv(scope) {
+      const d = scope === 'owner' ? STATE.ownerData : STATE.outletData;
+      if (!d) return;
+      const headers = ['member_id', 'nama', 'no_wa', 'no_wa_masked', 'stempel_efektif', 'stempel_raw', 'total_kunjungan', 'total_klaim', 'catatan_gaya_rambut', 'terdaftar_pada', 'kunjungan_terakhir', 'berlaku_sd', 'status'];
+      const rows = (d.members || []).map(m => [
+        m.member_id, m.nama, m.no_wa, m.no_wa_masked, m.effective_stamps, m.stamps,
+        m.total_visits, m.total_redeems, m.hair_note, m.registered_at, m.last_visit_at, m.expires_at, m.status
+      ]);
+      downloadCsv('Members_' + d.branch.kode_cabang + '_' + (d.today_wib || '') + '.csv', headers, rows);
+    }
+
+    function exportLogsCsv(logs, prefix, includeBranch) {
+      const headers = ['tx_id', 'waktu_wib', 'tanggal', ...(includeBranch ? ['cabang'] : []), 'member_id', 'nama', 'no_wa_masked', 'aksi', 'delta_stempel', 'saldo_setelah', 'nilai_reward_rp', 'ref_cukurpro', 'catatan', 'aktor'];
+      const rows = (logs || []).map(l => [
+        l.tx_id, l.waktu_wib, l.tanggal, ...(includeBranch ? [l.cabang] : []), l.member_id, l.nama, l.no_wa_masked,
+        l.action, l.delta_stamps, l.stamps_after, l.reward_value, l.ref_pos, l.note, l.actor_role
+      ]);
+      downloadCsv(prefix + '.csv', headers, rows);
+    }
+
+    async function triggerRefreshRekapHo() {
+      const res = await apiPost({ action: 'ho_refresh_rekap', session_token: STATE.session.token });
+      if (!res.ok) { toast(res.message || 'Gagal menyegarkan Rekap_HO.', 'err'); return; }
+      toast(res.message, 'ok');
+      await loadHoData();
+    }
+
+    function exportHoSummaryCsv() {
+      const sum = STATE.hoData.branches_summary || [];
+      const headers = ['kode_cabang', 'nama_cabang', 'status', 'tarif_reward', 'total_member', 'member_aktif', 'segera_hangus_30hr', 'member_hangus', 'stempel_hari_ini', 'stempel_bulan_ini', 'siap_klaim_qty', 'kewajiban_reward_rp', 'klaim_hari_ini', 'klaim_bulan_ini', 'nilai_klaim_bulan_rp', 'koreksi_bulan_ini', 'bonus_daftar_efektif'];
+      const rows = sum.map(b => headers.map(h => b[h]));
+      downloadCsv('Rekap_HO_' + (STATE.hoData.today_wib || '') + '.csv', headers, rows);
+    }
+
+    function exportHoFilteredLogs() {
+      const logs = (STATE.hoData.recent_logs || []).filter(l => {
+        if (STATE.hoLogBranch !== 'ALL' && l.cabang !== STATE.hoLogBranch) return false;
+        if (STATE.hoLogAction !== 'ALL' && l.action !== STATE.hoLogAction) return false;
+        return true;
+      });
+      exportLogsCsv(logs, 'Log_Gabungan_HO_' + (STATE.hoData.today_wib || ''), true);
+    }
+
+    // =========================================================================
+    // MODAL RENDERER
+    // =========================================================================
+    function closeModal() {
+      stopScanner();
+      STATE.modal = null;
+      const old = document.getElementById('modalHost');
+      if (old) old.remove();
+    }
+
+    function renderModal() {
+      let host = document.getElementById('modalHost');
+      if (!STATE.modal) { if (host) host.remove(); return; }
+      if (!host) {
+        host = document.createElement('div');
+        host.id = 'modalHost';
+        document.body.appendChild(host);
+      }
+      host.innerHTML = '<div class="modal-backdrop" onclick="if(event.target===this)closeModal()">' +
+        '<div class="modal ' + (STATE.modal.wide ? 'modal-wide' : '') + '">' +
+        '<div class="modal-head"><h3>' + esc(STATE.modal.title) + '</h3>' +
+        '<button class="close-x" onclick="closeModal()">×</button></div>' +
+        STATE.modal.body +
+        '</div></div>';
+    }
+
+    // =========================================================================
+    // DATA LOADERS & MAIN RENDER
+    // =========================================================================
+    async function loadPublicConfig() {
+      const res = await apiPost({ action: 'get_public_config', cabang: STATE.route.cabang || '' });
+      if (res.ok) {
+        STATE.publicConfig = res;
+        STATE.configLoaded = true;
+      } else if (res.code === 'NETWORK_ERROR' || res.code === 'BAD_RESPONSE') {
+        toast(res.message, 'err');
+      }
+      render();
+    }
+
+    async function loadCustomerCard() {
+      const res = await apiPost({
+        action: 'get_card',
+        cabang: STATE.route.cabang,
+        card_token: STATE.route.card
+      });
+      if (res.ok) {
+        STATE.customerCard = res.card;
+        STATE.customerBranch = res.branch;
+        STATE.customerSettings = res.settings;
+      } else {
+        STATE.customerCard = null;
+        toast(res.message || 'Kartu tidak ditemukan.', 'err');
+      }
+      render();
+    }
+
+    async function loadOutletData() {
+      if (!STATE.session) return;
+      const res = await apiPost({ action: 'outlet_dashboard', session_token: STATE.session.token, cabang: STATE.route.cabang });
+      if (res.ok) STATE.outletData = res;
+      else if (res.code !== 'UNAUTHORIZED') toast(res.message || 'Gagal memuat data outlet.', 'err');
+      render();
+    }
+
+    async function loadOwnerData() {
+      if (!STATE.session) return;
+      const res = await apiPost({ action: 'owner_dashboard', session_token: STATE.session.token, cabang: STATE.route.cabang });
+      if (res.ok) STATE.ownerData = res;
+      else if (res.code !== 'UNAUTHORIZED') toast(res.message || 'Gagal memuat data owner.', 'err');
+      render();
+    }
+
+    async function loadHoData() {
+      if (!STATE.session) return;
+      const res = await apiPost({ action: 'ho_dashboard', session_token: STATE.session.token });
+      if (res.ok) STATE.hoData = res;
+      else if (res.code !== 'UNAUTHORIZED') toast(res.message || 'Gagal memuat rekap HO.', 'err');
+      render();
+    }
+
+    async function refreshCurrentView() {
+      if (!isApiConfigured()) { render(); return; }
+      const v = STATE.route.view;
+      if (v === 'card') return loadCustomerCard();
+      if (v === 'register' || v === 'portal') return loadPublicConfig();
+      if (v === 'outlet' && STATE.session) return loadOutletData();
+      if (v === 'owner' && STATE.session) return loadOwnerData();
+      if (v === 'ho' && STATE.session) return loadHoData();
+      return loadPublicConfig();
+    }
+
+    function render() {
+      const root = document.getElementById('appRoot');
+      if (!root) return;
+      if (!isApiConfigured()) { root.innerHTML = renderNotConfigured(); return; }
+
+      const v = STATE.route.view;
+      if (v === 'card') { root.innerHTML = renderCustomerCardView(STATE.customerRegisteredNow); return; }
+      if (v === 'register') { root.innerHTML = renderCustomerRegister(); return; }
+      if (v === 'portal') { root.innerHTML = renderPortal(); return; }
+      if (v === 'outlet') {
+        root.innerHTML = STATE.session ? renderOutlet() : renderLoginView('outlet', STATE.route.cabang);
+        return;
+      }
+      if (v === 'owner') {
+        root.innerHTML = STATE.session ? renderOwner() : renderLoginView('owner', STATE.route.cabang);
+        return;
+      }
+      if (v === 'ho') {
+        root.innerHTML = STATE.session ? renderHo() : renderLoginView('ho', '');
+        return;
+      }
+    }
+
+    // Boot
+    (async function init() {
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+      render();
+      if (!isApiConfigured()) return;
+      await refreshCurrentView();
+      if ((STATE.route.view === 'outlet' || STATE.route.view === 'owner' || STATE.route.view === 'ho') && !STATE.session) {
+        await loadPublicConfig();
+      }
+    })();
+  </script>
+</body>
+</html>
